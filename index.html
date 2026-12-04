@@ -4,6 +4,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코마켓 연말 파티</title>
 <meta name="robots" content="noindex,nofollow">
+<meta name="plco-ver" content="mx8mea1l">
+<script>
+// Phones and chat in-app browsers keep an old copy of this page for a while: if a newer one is online, load it once.
+(function(){const V='mx8mea1l';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+  const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
+  const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
+  location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
+</script>
 <style>[hidden]:not([hidden=until-found i]){display:none!important}body{margin:0;background:#22101a;color:#fff4ea}img{max-width:100%}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -165,7 +173,6 @@ window.__market={sb,askName,myName};
 </script>
 </head><body>
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap");
 /* invitation intro: a wreathed double door opens onto an invitation card, then the market */
 #invite{position:fixed;inset:0;z-index:90;overflow:hidden;background:radial-gradient(120% 80% at 50% 40%,#4a1626 0,#260c17 55%,#13060c 100%);font-family:"Noto Sans KR",sans-serif;color:#2a1418;-webkit-tap-highlight-color:transparent}
 #invite.bye{animation:invBye .6s cubic-bezier(.5,0,.6,1) forwards}
@@ -214,17 +221,18 @@ window.__market={sb,askName,myName};
 #invite .orn::before,#invite .orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#c99a3a)}
 #invite .orn::after{background:linear-gradient(90deg,#c99a3a,transparent)}
 #invite .orn svg{width:30px;height:16px;flex:none}
-#invite .inv{margin:0;font:400 16px/1.65 "Gowun Dodum",sans-serif;color:#4a2e33;word-break:keep-all}
-#invite .inv b{font:400 18px "Jua",sans-serif;color:#c0283a}
+#invite .inv{margin:0;font:400 18px/1.5 "Jua",sans-serif;color:#4a2e33;word-break:keep-all}
+#invite .inv b{font-weight:400;color:#c0283a}
 #invite .date{display:flex;align-items:center;justify-content:center;gap:16px;margin:18px auto 0;padding:12px 0;border-top:1px solid rgba(201,154,58,.5);border-bottom:1px solid rgba(201,154,58,.5);width:min(270px,100%)}
 #invite .date .d{display:flex;flex-direction:column;align-items:center;line-height:1}
 #invite .date .m{font:400 13px "Jua",sans-serif;letter-spacing:.08em;color:#2f7a4c}
 #invite .date .n{font:400 46px/1 "Jua",sans-serif;color:#c0283a;margin-top:2px}
 #invite .date .bar{width:1px;align-self:stretch;background:rgba(201,154,58,.6)}
-#invite .date .t{text-align:left;font:400 14px/1.6 "Gowun Dodum",sans-serif;color:#4a2e33}
+#invite .date .t{text-align:left;font:400 14px/1.6 "Noto Sans KR",sans-serif;color:#4a2e33}
 #invite .date .t b{display:block;font:400 17px/1.4 "Jua",sans-serif;color:#2a1418}
-#invite .sched{margin:18px auto 0;padding:0;list-style:none;width:min(290px,100%);text-align:left}
-#invite .sched li{position:relative;display:grid;grid-template-columns:22px 62px 1fr;align-items:baseline;padding:5px 0;font:400 13.5px/1.5 "Gowun Dodum",sans-serif;color:#5e4248;word-break:keep-all}
+#invite .pt{margin:18px 0 2px;font:400 15px "Jua",sans-serif;color:#2f7a4c}
+#invite .sched{margin:4px auto 0;padding:0;list-style:none;width:min(290px,100%);text-align:left}
+#invite .sched li{position:relative;display:grid;grid-template-columns:22px 98px 1fr;align-items:baseline;padding:5px 0;font:400 13.5px/1.5 "Noto Sans KR",sans-serif;color:#5e4248;word-break:keep-all}
 #invite .sched li::before{content:"";position:absolute;left:5px;top:12px;width:7px;height:7px;border-radius:50%;background:#c0283a;box-shadow:0 0 0 3px #f3dcc4}
 #invite .sched li:not(:last-child)::after{content:"";position:absolute;left:8px;top:21px;bottom:-7px;border-left:1px dashed #c99a3a}
 #invite .sched b{grid-column:2;color:#2a1418;font:400 14.5px "Jua",sans-serif}
@@ -232,6 +240,9 @@ window.__market={sb,askName,myName};
 #invite .acts{margin-top:22px;display:grid;gap:4px}
 #invite .go{display:block;width:100%;border:0;border-radius:12px;padding:15px 16px;cursor:pointer;font:400 18px "Jua",sans-serif;color:#fff;background:linear-gradient(180deg,#e0413f,#b8202f);box-shadow:0 4px 0 #7e1220,0 10px 20px rgba(160,20,40,.25);transition:transform .12s,box-shadow .12s}
 #invite .go:active{transform:translateY(3px);box-shadow:0 1px 0 #7e1220}
+#invite .boothb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:6px;border:2px solid #2f7a4c;border-radius:12px;padding:11px 14px;cursor:pointer;font:400 16px "Jua",sans-serif;color:#2f7a4c;background:#fff}
+#invite .boothb small{font:400 11px "Jua",sans-serif;color:#fff;background:#2f7a4c;border-radius:999px;padding:3px 8px 2px}
+#invite .boothb:focus-visible{outline:3px solid #ffcd4a;outline-offset:3px}
 #invite .look{display:block;width:100%;border:0;background:none;padding:11px 16px 2px;cursor:pointer;font:400 15px "Jua",sans-serif;color:#80646a;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(128,100,106,.4)}
 #invite .go:focus-visible,#invite .look:focus-visible,#invite .door:focus-visible{outline:3px solid #ffcd4a;outline-offset:3px}
 
@@ -301,15 +312,17 @@ window.__market={sb,askName,myName};
       <div class="date reveal r3">
         <div class="d"><span class="m">DEC</span><span class="n">22</span></div>
         <span class="bar" aria-hidden="true"></span>
-        <div class="t"><b>12월 22일 화요일</b>오전 10시 – 12시</div>
+        <div class="t"><b>2026.12.22 (화)</b>10:00 ~ 12:00</div>
       </div>
-      <ul class="sched reveal r4">
-        <li><b>물건 등록</b><span>~ 12/15(화)</span></li>
-        <li><b>찜하기</b><span>~ 12/18(금) · TOP 5는 현장 경매</span></li>
-        <li><b>물건 제출</b><span>12/18(금)·12/21(월) 라운지</span></li>
+      <p class="pt reveal r4">당일 프로그램</p>
+      <ul class="sched reveal r4" aria-label="당일 프로그램">
+        <li><b>10:00 ~ 11:30</b><span>물품 판매 · 부스 운영</span></li>
+        <li><b>11:30 ~ 11:55</b><span>인기상품 경매 진행</span></li>
+        <li><b>11:55 ~ 12:00</b><span>단체사진 촬영 및 마무리</span></li>
       </ul>
       <div class="acts reveal r5">
         <button type="button" class="go" data-inv="sell">플코 플리마켓에 물건 등록하기</button>
+        <button type="button" class="boothb" data-inv="booth">🎪 미니 부스 운영 정보 <small>2곳</small></button>
         <button type="button" class="look" data-inv="look">찜하러 구경 가기</button>
       </div>
     </div>
@@ -356,6 +369,7 @@ window.__market={sb,askName,myName};
           if(s&&!s.hidden&&!s.open){s.open=true}
           const t=s&&!s.hidden?s:document.querySelector('main');
           if(t){const bar=document.querySelector('.tl');const y=t.getBoundingClientRect().top+scrollY-((bar&&bar.offsetHeight)||0)-12;scrollTo({top:Math.max(0,y),behavior:rm?'auto':'smooth'})}})()}
+      else if(mode==='booth'){const b=document.getElementById('booth');if(b){b.open=true;const bar=document.querySelector('.tl');scrollTo({top:Math.max(0,b.getBoundingClientRect().top+scrollY-((bar&&bar.offsetHeight)||0)-12),behavior:rm?'auto':'smooth'})}}
       else{const g=document.getElementById('grid');if(g){const bar=document.querySelector('.tl');const r=document.getElementById('rank');const t=r&&!r.hidden?r:g;scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-((bar&&bar.offsetHeight)||0)-12),behavior:rm?'auto':'smooth'})}}};
     if(rm){done();return}
     inv.classList.add('bye');setTimeout(done,560)}
@@ -745,6 +759,21 @@ body{padding-bottom:72px}
 #shHead .note{display:block!important;-webkit-line-clamp:unset;overflow:visible;white-space:pre-line}
 @media(max-width:620px){.frow .fphoto input{font-size:13px}.frow .btn{padding-left:16px;padding-right:16px}}
 @media(max-width:330px){.frow{flex-wrap:wrap}.frow .btns{flex:1 1 100%}.frow .btns .btn{flex:1}}
+/* mini booths */
+.booth{margin:0 0 20px;background:var(--bg2);border:2px solid var(--pine);border-radius:16px;overflow:hidden}
+.booth summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;font:400 20px "Jua",sans-serif;color:var(--ink)}
+.booth summary::-webkit-details-marker{display:none}
+.booth summary small{display:block;font:400 13px "Noto Sans KR",sans-serif;color:var(--soft);margin-top:2px}
+.booth summary .bcnt{flex:none;font:400 13px "Jua",sans-serif;color:#fff;background:var(--pine);border-radius:999px;padding:5px 11px 4px}
+.booth summary .bcnt::after{content:" ▾";display:inline-block;transition:transform .2s}
+.booth[open] summary .bcnt::after{transform:rotate(180deg)}
+.boothin{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;padding:0 14px 14px}
+.bcard{display:flex;gap:12px;align-items:flex-start;background:var(--cream);color:var(--cink);border-radius:14px;padding:14px}
+.bcard .bico{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:#fde3e0}
+.bcard.soon .bico{background:#e2f1e6}
+.bcard h3{margin:2px 0 4px;font:400 18px "Jua",sans-serif;color:var(--cink)}
+.bcard p{margin:0;font-size:14px;line-height:1.55;color:var(--csoft);word-break:keep-all}
+.bcard .soonb{display:inline-block;font:400 13px "Jua",sans-serif;letter-spacing:.04em;color:#fff;background:var(--pine);border-radius:999px;padding:4px 10px 3px}
 /* name dialog (stand-alone site) */
 #nameDlg{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(10,3,7,.7)}
 #nameDlg .nd-box{width:min(360px,100%);background:var(--cream);color:var(--cink);border-radius:18px;padding:20px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
@@ -807,6 +836,13 @@ body{padding-bottom:72px}
         <p class="small" id="fMsg">사진 1장은 꼭 올려 주세요. 정가는 몰라도 돼요. 판매가를 비워 두면 “가격 미정”으로 보여요.</p>
       </form>
       <div class="box"><h3>내가 올린 상품</h3><div class="ilist" id="myList"></div><p class="small">상품 등록·수정은 찜하기가 열려 있는 동안만 할 수 있어요.</p></div>
+    </div>
+  </details>
+  <details class="booth" id="booth">
+    <summary><span>🎪 미니 부스 운영 정보<small>행사 당일 함께 즐겨요</small></span><span class="bcnt">2곳</span></summary>
+    <div class="boothin">
+      <div class="bcard"><span class="bico" aria-hidden="true">💌</span><div><h3>사랑의 삼행시 우체통</h3><p>고마웠던 내 동료의 이름으로 삼행시를 지어 고마운 마음을 전달해 보세요!</p></div></div>
+      <div class="bcard soon"><span class="bico" aria-hidden="true">✂️</span><div><h3>만들기 부스</h3><p><span class="soonb">COMING SOON!</span></p></div></div>
     </div>
   </details>
   <section class="rank" id="rank" hidden>
