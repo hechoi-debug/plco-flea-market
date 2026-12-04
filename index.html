@@ -165,78 +165,161 @@ window.__market={sb,askName,myName};
 </script>
 </head><body>
 <style>
-/* invitation intro: doors open onto an invitation card, then the market */
-#invite{position:fixed;inset:0;z-index:90;overflow:hidden;background:radial-gradient(circle at 50% 38%,#5a1f2c 0,#2a0f1b 55%,#170810 100%);font-family:"Noto Sans KR",sans-serif;color:#2a1418}
+@import url("https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap");
+/* invitation intro: a wreathed double door opens onto an invitation card, then the market */
+#invite{position:fixed;inset:0;z-index:90;overflow:hidden;background:radial-gradient(120% 80% at 50% 40%,#4a1626 0,#260c17 55%,#13060c 100%);font-family:"Noto Sans KR",sans-serif;color:#2a1418;-webkit-tap-highlight-color:transparent}
 #invite.bye{animation:invBye .6s cubic-bezier(.5,0,.6,1) forwards}
-@keyframes invBye{to{opacity:0;transform:scale(1.06)}}
-#invite .snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.7) 0 1.5px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.45) 0 1px,transparent 1.5px);background-size:120px 140px,70px 90px;background-position:10px 0,40px 30px;animation:invSnow 14s linear infinite;opacity:.6}
-@keyframes invSnow{to{background-position:10px 560px,40px 390px}}
-#invite .stage{position:absolute;inset:0;overflow-y:auto;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top,0px)) 18px max(24px,env(safe-area-inset-bottom,0px))}
-#invite .card{position:relative;width:min(420px,100%);background:#fff7ec;border-radius:22px;padding:30px 24px 24px;text-align:center;box-shadow:0 0 0 4px #5a1a2a,0 0 0 7px #ffcd4a,0 24px 60px rgba(0,0,0,.55);opacity:0;transform:translateY(18px) scale(.96)}
-#invite.open .card{animation:invCard .7s .55s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes invBye{to{opacity:0;transform:scale(1.05)}}
+#invite .snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.75) 0 1.4px,transparent 2px),radial-gradient(circle,rgba(255,240,210,.45) 0 1px,transparent 1.5px);background-size:130px 150px,74px 96px;background-position:10px 0,40px 30px;animation:invSnow 16s linear infinite;opacity:.55}
+@keyframes invSnow{to{background-position:30px 600px,20px 384px}}
+
+/* the room behind the doors: it comes forward as the doors open */
+#invite .stage{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;display:grid;place-items:center;padding:max(86px,calc(env(safe-area-inset-top,0px) + 70px)) 18px max(28px,env(safe-area-inset-bottom,0px));transform:scale(.9);filter:blur(6px) brightness(.6);transition:transform 1.9s cubic-bezier(.2,.7,.2,1),filter 1.6s ease}
+#invite.open .stage{transform:none;filter:none}
+
+/* card */
+#invite .card{position:relative;width:min(400px,100%);padding:84px 26px 26px;text-align:center;border-radius:6px;background:radial-gradient(130% 90% at 50% 0,#fffaf1 0,#fbf0e0 70%,#f4e3cc 100%);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 30px 70px rgba(0,0,0,.6),0 0 0 1px rgba(120,60,20,.25);opacity:0;transform:translateY(24px)}
+#invite .card::before,#invite .card::after{content:"";position:absolute;pointer-events:none;border-radius:3px}
+#invite .card::before{inset:10px;border:1px solid #c99a3a}
+#invite .card::after{inset:14px;border:1px solid rgba(201,154,58,.45)}
+#invite.open .card{animation:invCard 1s .7s cubic-bezier(.2,.8,.25,1) forwards}
 @keyframes invCard{to{opacity:1;transform:none}}
-#invite .card>*{opacity:0}
-#invite.open .card>*{animation:invLine .6s cubic-bezier(.2,.8,.3,1) forwards}
-#invite.open .card>:nth-child(1){animation-delay:.9s}#invite.open .card>:nth-child(2){animation-delay:1.15s}#invite.open .card>:nth-child(3){animation-delay:1.45s}
-#invite.open .card>:nth-child(4){animation-delay:1.75s}#invite.open .card>:nth-child(5){animation-delay:2s}#invite.open .card>:nth-child(6){animation-delay:2.25s}#invite.open .card>:nth-child(7){animation-delay:2.5s}
+#invite .corner{position:absolute;width:30px;height:30px;color:#b8862c;z-index:1}
+#invite .corner.c1{top:6px;left:6px}#invite .corner.c2{top:6px;right:6px;transform:scaleX(-1)}
+#invite .corner.c3{bottom:6px;left:6px;transform:scaleY(-1)}#invite .corner.c4{bottom:6px;right:6px;transform:scale(-1)}
+
+/* Leo */
+#invite .leo{position:absolute;left:50%;top:-74px;width:136px;height:136px;margin-left:-68px;z-index:2;opacity:0}
+#invite .leo .ph{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#eee;box-shadow:0 0 0 4px #fffaf1,0 0 0 6px #c99a3a,0 12px 26px rgba(0,0,0,.35)}
+#invite .leo .ph img{width:100%;height:100%;object-fit:cover;display:block}
+#invite .leo .hat{position:absolute;width:122px;left:2px;top:-26px;transform:rotate(-11deg);transform-origin:50% 90%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.28))}
+#invite.open .leo{animation:invLeo .8s 1.35s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes invLeo{from{opacity:0;transform:translateY(26px) scale(.6)}to{opacity:1;transform:none}}
+#invite.open .leo .hat{animation:invHat 2.6s 2.2s ease-in-out infinite}
+@keyframes invHat{0%,100%{transform:rotate(-11deg)}50%{transform:rotate(-6deg)}}
+#invite .bubble{position:relative;display:inline-block;margin:0 0 20px;padding:9px 16px;border-radius:18px;background:#c0283a;color:#fff;font:400 17px/1.3 "Jua",sans-serif;box-shadow:0 4px 0 #8c1626;opacity:0}
+#invite .bubble::before{content:"";position:absolute;left:50%;top:-8px;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#c0283a}
+#invite.open .bubble{animation:invPop .5s 1.85s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes invPop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+
+/* text */
+#invite .reveal{opacity:0}
+#invite.open .reveal{animation:invLine .8s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes invLine{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-#invite .k{margin:0 0 14px;font:400 10px/1.6 "Press Start 2P",monospace;letter-spacing:.04em;color:#c9520a}
-#invite .thanks{display:block;margin:0;font:400 27px/1.35 "Jua",sans-serif;color:#2a1418;word-break:keep-all}
-#invite .orn{margin:16px auto;width:150px;height:14px;display:flex;align-items:center;gap:10px;color:#ffcd4a;font-size:14px}
-#invite .orn::before,#invite .orn::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#e0a400)}
-#invite .orn::after{background:linear-gradient(90deg,#e0a400,transparent)}
-#invite .when{margin:0;font:700 15px "Noto Sans KR",sans-serif;color:#c0283a}
-#invite .inv{margin:6px 0 0;font:400 22px/1.4 "Jua",sans-serif;color:#2a1418;word-break:keep-all}
-#invite .inv em{font-style:normal;color:#e8551a}
-#invite .sched{margin:18px 0 0;padding:12px 14px;list-style:none;border-radius:14px;background:#f6e7d6;text-align:left;font-size:13px;line-height:1.75;color:#5e4248}
-#invite .sched li{display:grid;grid-template-columns:64px 1fr;gap:6px}#invite .sched b{color:#2a1418}
-#invite .acts{margin-top:20px;display:grid;gap:10px}
-#invite .go{display:block;width:100%;border:0;border-radius:14px;padding:15px 16px;cursor:pointer;font:400 19px "Jua",sans-serif;color:#fff;background:linear-gradient(135deg,#ff8a2a,#e8551a);box-shadow:0 4px 0 #a8410a;transition:transform .12s}
-#invite .go:active{transform:translateY(3px);box-shadow:0 1px 0 #a8410a}
-#invite .look{display:block;width:100%;border:2px solid #ead8c4;border-radius:14px;padding:11px 16px;cursor:pointer;font:400 16px "Jua",sans-serif;color:#5e4248;background:#fff}
+#invite.open .r1{animation-delay:2.25s}#invite.open .r2{animation-delay:2.45s}#invite.open .r3{animation-delay:2.7s}
+#invite.open .r4{animation-delay:2.9s}#invite.open .r5{animation-delay:3.1s}#invite.open .r6{animation-delay:3.3s}
+#invite .k{display:inline-block;margin:0 0 12px;padding:5px 12px 4px;border-radius:999px;background:#2f7a4c;color:#fff;font:400 12px/1 "Jua",sans-serif;letter-spacing:.06em}
+#invite .thanks{display:block;margin:0;font:400 28px/1.35 "Jua",sans-serif;color:#2a1418;word-break:keep-all}
+#invite .orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px auto 14px;width:180px;color:#c0283a}
+#invite .orn::before,#invite .orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#c99a3a)}
+#invite .orn::after{background:linear-gradient(90deg,#c99a3a,transparent)}
+#invite .orn svg{width:30px;height:16px;flex:none}
+#invite .inv{margin:0;font:400 16px/1.65 "Gowun Dodum",sans-serif;color:#4a2e33;word-break:keep-all}
+#invite .inv b{font:400 18px "Jua",sans-serif;color:#c0283a}
+#invite .date{display:flex;align-items:center;justify-content:center;gap:16px;margin:18px auto 0;padding:12px 0;border-top:1px solid rgba(201,154,58,.5);border-bottom:1px solid rgba(201,154,58,.5);width:min(270px,100%)}
+#invite .date .d{display:flex;flex-direction:column;align-items:center;line-height:1}
+#invite .date .m{font:400 13px "Jua",sans-serif;letter-spacing:.08em;color:#2f7a4c}
+#invite .date .n{font:400 46px/1 "Jua",sans-serif;color:#c0283a;margin-top:2px}
+#invite .date .bar{width:1px;align-self:stretch;background:rgba(201,154,58,.6)}
+#invite .date .t{text-align:left;font:400 14px/1.6 "Gowun Dodum",sans-serif;color:#4a2e33}
+#invite .date .t b{display:block;font:400 17px/1.4 "Jua",sans-serif;color:#2a1418}
+#invite .sched{margin:18px auto 0;padding:0;list-style:none;width:min(290px,100%);text-align:left}
+#invite .sched li{position:relative;display:grid;grid-template-columns:22px 62px 1fr;align-items:baseline;padding:5px 0;font:400 13.5px/1.5 "Gowun Dodum",sans-serif;color:#5e4248;word-break:keep-all}
+#invite .sched li::before{content:"";position:absolute;left:5px;top:12px;width:7px;height:7px;border-radius:50%;background:#c0283a;box-shadow:0 0 0 3px #f3dcc4}
+#invite .sched li:not(:last-child)::after{content:"";position:absolute;left:8px;top:21px;bottom:-7px;border-left:1px dashed #c99a3a}
+#invite .sched b{grid-column:2;color:#2a1418;font:400 14.5px "Jua",sans-serif}
+#invite .sched span{grid-column:3}
+#invite .acts{margin-top:22px;display:grid;gap:4px}
+#invite .go{display:block;width:100%;border:0;border-radius:12px;padding:15px 16px;cursor:pointer;font:400 18px "Jua",sans-serif;color:#fff;background:linear-gradient(180deg,#e0413f,#b8202f);box-shadow:0 4px 0 #7e1220,0 10px 20px rgba(160,20,40,.25);transition:transform .12s,box-shadow .12s}
+#invite .go:active{transform:translateY(3px);box-shadow:0 1px 0 #7e1220}
+#invite .look{display:block;width:100%;border:0;background:none;padding:11px 16px 2px;cursor:pointer;font:400 15px "Jua",sans-serif;color:#80646a;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(128,100,106,.4)}
 #invite .go:focus-visible,#invite .look:focus-visible,#invite .door:focus-visible{outline:3px solid #ffcd4a;outline-offset:3px}
+
 /* doors */
-#invite .doors{position:absolute;inset:0;display:flex;perspective:1400px;z-index:2}
-#invite .door{flex:1;position:relative;border:0;padding:0;cursor:pointer;background:linear-gradient(180deg,#8a1d2e,#5e1220);box-shadow:inset 0 0 0 10px #4a0d18,inset 0 0 0 13px #ffcd4a;transition:transform 1.1s cubic-bezier(.6,0,.25,1),opacity 1.1s ease}
-#invite .door.l{transform-origin:left center}#invite .door.r{transform-origin:right center}
-#invite .door::before{content:"";position:absolute;inset:13% 15%;border:3px solid rgba(255,205,74,.55);border-radius:10px}
-#invite .door::after{content:"";position:absolute;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c2,#ffd23a 50%,#b07800);box-shadow:0 2px 4px rgba(0,0,0,.4)}
-#invite .door.l::after{right:22px}#invite .door.r::after{left:22px}
-#invite.open .door.l{transform:rotateY(-100deg);opacity:0}#invite.open .door.r{transform:rotateY(100deg);opacity:0}
+#invite .doors{position:absolute;inset:0;display:flex;perspective:1800px;perspective-origin:50% 45%;z-index:3}
+#invite .door{flex:1;position:relative;overflow:hidden;border:0;padding:0;cursor:pointer;backface-visibility:hidden;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 7px,rgba(0,0,0,.05) 7px 8px,rgba(255,255,255,.02) 8px 15px),linear-gradient(180deg,#7d1a2b 0,#64121f 60%,#4c0d18 100%);
+  box-shadow:inset 0 0 0 8px #3f0a14,inset 0 0 0 9px #c99a3a,inset 0 0 60px rgba(0,0,0,.45);
+  transition:transform 1.75s cubic-bezier(.65,0,.2,1)}
+#invite .door.l{transform-origin:0 50%}#invite .door.r{transform-origin:100% 50%}
+#invite .door .pn{position:absolute;left:16%;right:16%;border-radius:4px;border:1px solid rgba(201,154,58,.7);box-shadow:inset 0 0 0 5px rgba(0,0,0,.14),inset 0 0 0 6px rgba(201,154,58,.35)}
+#invite .door .pn.a{top:8%;height:27%}#invite .door .pn.b{top:63%;height:28%}
+#invite .door .knob{position:absolute;top:76%;width:12px;height:30px;border-radius:6px;background:linear-gradient(90deg,#8a5d10,#ffe08a 45%,#b07800);box-shadow:0 2px 4px rgba(0,0,0,.45)}
+#invite .door.l .knob{right:18px}#invite .door.r .knob{left:18px}
+#invite .door .shade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1.75s cubic-bezier(.65,0,.2,1);pointer-events:none}
+#invite .door .half{position:absolute;top:50%;width:220px;height:220px;margin-top:-118px;pointer-events:none}
+#invite .door.l .half{right:-110px}#invite .door.r .half{left:-110px}
+#invite .half svg{position:absolute;inset:0;width:100%;height:100%}
+#invite .seal{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;display:grid;place-items:center;color:#ffe9b8;text-align:center;background:radial-gradient(circle at 38% 32%,#e85a5f,#b51f2d 55%,#7a0f1b);box-shadow:inset 0 0 0 5px rgba(0,0,0,.12),inset 0 0 0 7px rgba(255,214,140,.55),0 6px 14px rgba(0,0,0,.45);transition:box-shadow .5s,filter .5s}
+#invite .seal span{font:400 15px/1.3 "Jua",sans-serif}
+#invite .seal b{display:block;font:400 12px "Jua",sans-serif;letter-spacing:.08em;color:#ffd27a;margin-bottom:2px}
+#invite.opening .seal{filter:brightness(1.25);box-shadow:inset 0 0 0 5px rgba(0,0,0,.12),inset 0 0 0 7px rgba(255,214,140,.9),0 0 26px 8px rgba(255,200,110,.75)}
+#invite .seam{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;z-index:4;pointer-events:none;background:#fff3c8;box-shadow:0 0 14px 4px rgba(255,214,130,.9),0 0 60px 18px rgba(255,190,90,.5);opacity:0;transform:scaleY(.2);transition:opacity .45s ease,transform .5s cubic-bezier(.2,.8,.3,1)}
+#invite.opening .seam{opacity:1;transform:none}
+#invite.open .seam{opacity:0;transition:opacity .9s .25s}
+#invite .burst{position:absolute;left:50%;top:45%;width:60vmax;height:60vmax;margin:-30vmax 0 0 -30vmax;z-index:2;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(255,236,190,.95) 0,rgba(255,200,120,.45) 22%,rgba(255,170,90,0) 60%);opacity:0;transform:scale(.15)}
+#invite.open .burst{animation:invBurst 1.6s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes invBurst{25%{opacity:1}to{opacity:0;transform:scale(2.4)}}
+#invite.open .door.l{transform:rotateY(-104deg)}#invite.open .door.r{transform:rotateY(104deg)}
+#invite.open .door .shade{opacity:.7}
 #invite.open .doors{pointer-events:none}
-#invite .seal{position:absolute;left:50%;top:50%;z-index:3;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;display:grid;place-items:center;text-align:center;pointer-events:none;color:#fff;font:400 15px/1.3 "Jua",sans-serif;background:radial-gradient(circle at 35% 30%,#ff9aa5,#e2383f 55%,#9a1424);box-shadow:0 0 0 5px #ffcd4a,0 10px 26px rgba(0,0,0,.5);transition:transform .5s cubic-bezier(.5,0,.7,1),opacity .5s}
-#invite .seal b{display:block;font:400 11px "Press Start 2P",monospace;color:#ffe6a0;margin-bottom:4px}
-#invite .tap{position:absolute;left:0;right:0;bottom:max(40px,env(safe-area-inset-bottom,0px));z-index:3;text-align:center;pointer-events:none;color:#ffe6a0;font:400 16px "Jua",sans-serif;animation:invTap 1.6s ease-in-out infinite}
+#invite.done .doors,#invite.done .seam,#invite.done .burst{display:none}
+#invite .dust{position:absolute;left:50%;top:45%;width:6px;height:6px;margin:-3px;border-radius:50%;z-index:4;pointer-events:none;background:#ffe39a;box-shadow:0 0 8px 2px rgba(255,214,120,.9)}
+#invite .tap{position:absolute;left:0;right:0;bottom:max(44px,calc(env(safe-area-inset-bottom,0px) + 24px));z-index:5;text-align:center;pointer-events:none;color:#ffe2a6;font:400 17px "Jua",sans-serif;animation:invTap 1.8s ease-in-out infinite}
 @keyframes invTap{50%{opacity:.35}}
-#invite.open .seal{transform:scale(.4);opacity:0}#invite.open .tap{display:none}
-@media(max-width:380px){#invite .thanks{font-size:24px}#invite .inv{font-size:20px}#invite .card{padding:26px 18px 20px}}
-@media(prefers-reduced-motion:reduce){#invite .snow{animation:none}#invite .card,#invite .card>*{opacity:1!important;transform:none!important;animation:none!important}#invite .door,#invite .seal{transition:none}#invite .tap{animation:none}}
+#invite.opening .tap,#invite.open .tap{display:none}
+@media(max-width:370px){#invite .thanks{font-size:25px}#invite .card{padding:80px 18px 22px}#invite .bubble{font-size:15.5px}#invite .date .n{font-size:40px}}
+@media(prefers-reduced-motion:reduce){#invite .snow,#invite .tap,#invite .leo .hat{animation:none!important}#invite .stage{transform:none;filter:none;transition:none}#invite .card,#invite .leo,#invite .bubble,#invite .reveal{opacity:1!important;transform:none!important;animation:none!important}#invite .door,#invite .door .shade{transition:none}#invite .burst,#invite .seam{display:none}}
 </style>
 <div id="invite" role="dialog" aria-modal="true" aria-labelledby="invThanks">
   <div class="snow" aria-hidden="true"></div>
   <div class="stage">
     <div class="card">
-      <p class="k">PLCO FLEA MARKET 2026</p>
-      <h2 class="thanks" id="invThanks">플코에서 보낸 한 해,<br>수고 많으셨습니다</h2>
-      <div class="orn" aria-hidden="true">✦</div>
-      <p class="when">12월 22일(화) 오전 10시~12시</p>
-      <p class="inv"><em>플코 플리마켓</em>에<br>여러분을 초대합니다</p>
-      <ul class="sched">
+      <svg class="corner c1" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 27V9a6 6 0 0 1 6-6h18" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="9" cy="9" r="2.2" fill="#c0283a"/></svg>
+      <svg class="corner c2" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 27V9a6 6 0 0 1 6-6h18" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="9" cy="9" r="2.2" fill="#c0283a"/></svg>
+      <svg class="corner c3" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 27V9a6 6 0 0 1 6-6h18" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="9" cy="9" r="2.2" fill="#c0283a"/></svg>
+      <svg class="corner c4" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 27V9a6 6 0 0 1 6-6h18" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="9" cy="9" r="2.2" fill="#c0283a"/></svg>
+      <div class="leo" aria-hidden="true">
+        <div class="ph"><img src="leo.webp" alt="" width="400" height="400" decoding="async"></div>
+        <svg class="hat" viewBox="0 0 220 150">
+          <defs>
+            <linearGradient id="invHatR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef3b45"/><stop offset="1" stop-color="#a8121f"/></linearGradient>
+            <radialGradient id="invFur" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e6e1dc"/></radialGradient>
+          </defs>
+          <path d="M26 118C36 62 84 18 146 13c30-2 52 14 58 40-11-11-27-14-39-6 8 24 18 48 25 71Z" fill="url(#invHatR)"/>
+          <path d="M60 104C74 70 104 40 140 30" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="204" cy="58" r="15" fill="url(#invFur)"/>
+          <rect x="12" y="104" width="196" height="34" rx="17" fill="url(#invFur)"/>
+          <g fill="#fff" opacity=".9"><circle cx="24" cy="106" r="7"/><circle cx="48" cy="104" r="7"/><circle cx="74" cy="103" r="7"/><circle cx="100" cy="103" r="7"/><circle cx="126" cy="103" r="7"/><circle cx="152" cy="104" r="7"/><circle cx="178" cy="105" r="7"/><circle cx="198" cy="108" r="6"/></g>
+        </svg>
+      </div>
+      <p class="bubble" aria-label="레오: 형아, 누나 모두 수고했어요!">형아, 누나 모두 수고했어요!</p>
+      <p class="k reveal r1">PLCO FLEA MARKET 2026</p>
+      <h2 class="thanks reveal r1" id="invThanks">플코에서 보낸 한 해,<br>수고 많으셨습니다</h2>
+      <div class="orn reveal r2" aria-hidden="true"><svg viewBox="0 0 30 16"><path d="M15 8C11 2 5 2 2 5c4 0 7 2 9 4-3 0-6 2-7 5 4-2 8-3 11-6Zm0 0c4-6 10-6 13-3-4 0-7 2-9 4 3 0 6 2 7 5-4-2-8-3-11-6Z" fill="#2f7a4c"/><circle cx="15" cy="8" r="2.6" fill="#c0283a"/><circle cx="12.4" cy="10" r="1.8" fill="#c0283a"/><circle cx="17.6" cy="10" r="1.8" fill="#c0283a"/></svg></div>
+      <p class="inv reveal r2">한 해 동안 아껴 둔 물건을 나누는<br><b>플코 플리마켓</b>에 여러분을 초대합니다</p>
+      <div class="date reveal r3">
+        <div class="d"><span class="m">DEC</span><span class="n">22</span></div>
+        <span class="bar" aria-hidden="true"></span>
+        <div class="t"><b>12월 22일 화요일</b>오전 10시 – 12시</div>
+      </div>
+      <ul class="sched reveal r4">
         <li><b>물건 등록</b><span>~ 12/15(화)</span></li>
         <li><b>찜하기</b><span>~ 12/18(금) · TOP 5는 현장 경매</span></li>
         <li><b>물건 제출</b><span>12/18(금)·12/21(월) 라운지</span></li>
       </ul>
-      <div class="acts">
+      <div class="acts reveal r5">
         <button type="button" class="go" data-inv="sell">플코 플리마켓에 물건 등록하기</button>
         <button type="button" class="look" data-inv="look">찜하러 구경 가기</button>
       </div>
     </div>
   </div>
+  <div class="burst" aria-hidden="true"></div>
   <div class="doors">
-    <button type="button" class="door l" aria-label="초대장 열기"></button>
-    <button type="button" class="door r" aria-label="초대장 열기" tabindex="-1"></button>
+    <button type="button" class="door l" aria-label="초대장 열기"><span class="pn a"></span><span class="pn b"></span><span class="knob"></span><span class="half"></span><span class="shade"></span></button>
+    <button type="button" class="door r" aria-label="초대장 열기" tabindex="-1"><span class="pn a"></span><span class="pn b"></span><span class="knob"></span><span class="half"></span><span class="shade"></span></button>
   </div>
-  <div class="seal" aria-hidden="true"><span><b>2026</b>플코마켓<br>초대장</span></div>
+  <div class="seam" aria-hidden="true"></div>
   <p class="tap" aria-hidden="true">문을 눌러 열어 보세요</p>
 </div>
 <script>
@@ -244,11 +327,28 @@ window.__market={sb,askName,myName};
   const inv=document.getElementById('invite');if(!inv)return;
   const root=document.documentElement,prev=root.style.overflow;root.style.overflow='hidden';
   const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // a wreath with a wax seal sits across the two doors; each door shows its own half, so it splits as they open
+  const leaves=[];for(let i=0;i<36;i++){const a=i*10,r=88+(i%2?7:-3);
+    leaves.push('<ellipse cx="110" cy="'+(110-r)+'" rx="7" ry="15" transform="rotate('+(a+(i%2?18:-18))+' 110 110)" fill="'+(i%3?'#2f7a4c':'#1f5c38')+'"/>')}
+  const berries=[30,95,150,215,280,330].map(a=>{const t=a*Math.PI/180;return '<circle cx="'+(110+90*Math.sin(t)).toFixed(1)+'" cy="'+(110-90*Math.cos(t)).toFixed(1)+'" r="5" fill="#e23b45" stroke="#8c1626" stroke-width="1"/>'}).join('');
+  const wreath='<svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="90" fill="none" stroke="#173f27" stroke-width="20"/>'+leaves.join('')+berries+
+    '<path d="M110 196l-20 20 6-26zM110 196l20 20-6-26z" fill="#c0283a"/><path d="M110 196c-14-14-34-10-30 2 4 10 22 6 30-2zm0 0c14-14 34-10 30 2-4 10-22 6-30-2z" fill="#d93040" stroke="#8c1626" stroke-width="1.2"/><circle cx="110" cy="196" r="5" fill="#a8121f"/></svg>'+
+    '<div class="seal"><span><b>2026</b>플코마켓<br>초대장</span></div>';
+  inv.querySelectorAll('.door .half').forEach(h=>h.innerHTML=wreath);
+  function dust(){const n=26;for(let i=0;i<n;i++){const d=document.createElement('span');d.className='dust';inv.appendChild(d);
+      const a=Math.random()*Math.PI*2,r=120+Math.random()*Math.min(innerWidth,innerHeight)*.55,s=.4+Math.random()*.9;
+      const an=d.animate([{transform:'translate(0,'+((Math.random()-.5)*innerHeight*.5)+'px) scale('+s+')',opacity:0},{opacity:1,offset:.15},
+        {transform:'translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r+'px) scale(0)',opacity:0}],{duration:1300+Math.random()*900,delay:Math.random()*350,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+      an.onfinish=()=>d.remove()}}
   let opened=false;
-  function open(){if(opened)return;opened=true;inv.classList.add('open');
-    setTimeout(()=>inv.querySelector('.go').focus({preventScroll:true}),rm?0:2700)}
+  function open(){if(opened)return;opened=true;
+    if(rm){inv.classList.add('open','done');inv.querySelector('.go').focus({preventScroll:true});return}
+    inv.classList.add('opening');
+    setTimeout(()=>{inv.classList.add('open');dust()},480);
+    setTimeout(()=>inv.classList.add('done'),2400);
+    setTimeout(()=>inv.querySelector('.go').focus({preventScroll:true}),3900)}
   inv.querySelectorAll('.door').forEach(d=>d.addEventListener('click',open));
-  setTimeout(open,rm?0:1400);
+  setTimeout(open,rm?0:1700);
   function enter(mode){
     const done=()=>{inv.remove();root.style.overflow=prev;
       if(mode==='sell'){let n=0;(function go(){const s=document.getElementById('sell');
