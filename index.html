@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코 플리마켓 초대장</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxk6">
+<meta name="plco-ver" content="mxgrand1">
 <script>
-(function(){const V='mxk6';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxgrand1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -98,19 +98,72 @@
 #invite .look{display:block;width:100%;border:0;background:none;padding:11px 16px 2px;cursor:pointer;font:400 15px "Jua",sans-serif;color:#80646a;text-decoration:underline!important;text-underline-offset:4px;text-decoration-color:rgba(128,100,106,.4)}
 #invite .go:focus-visible,#invite .look:focus-visible,#invite .door:focus-visible{outline:3px solid #ffcd4a;outline-offset:3px}
 
-/* doors */
-#invite .doors{position:absolute;inset:0;display:flex;perspective:1800px;perspective-origin:50% 45%;z-index:3}
-#invite .door{flex:1;position:relative;overflow:hidden;border:0;padding:0;cursor:pointer;backface-visibility:hidden;
+/* entrance: Santa, Leo and Rudolph open a glowing arched door at the end of a red carpet, then the camera flies in */
+#invite:not(.done) .snow{z-index:4}
+#invite .scene{--pw:min(64vw,340px,40vh);--ph:calc(var(--pw)*1.45);--pt:max(calc(env(safe-area-inset-top,0px) + 120px + var(--pw)*.32),calc(50% - var(--ph)/2 + 14px));--ws:.8;
+  position:absolute;inset:0;z-index:3;overflow:hidden;cursor:pointer;background:radial-gradient(90% 60% at 50% 42%,#5c1a2d 0,#2c0d19 55%,#14060c 100%);
+  transform-origin:50% calc(var(--pt) + var(--ph)*.55);transition:transform 1.4s cubic-bezier(.6,0,.35,1),opacity .75s ease .6s}
+#invite.enter .scene{transform:scale(3.4);opacity:0;pointer-events:none}
+#invite.done .scene,#invite.done .burst,#invite.done .flash{display:none}
+#invite .floor{position:absolute;left:0;right:0;top:calc(var(--pt) + var(--ph));bottom:0;background:linear-gradient(#3a0f1d,#170609);box-shadow:inset 0 3px 0 rgba(201,154,58,.35)}
+/* curtains, valance, string lights */
+#invite .cur{position:absolute;top:0;bottom:0;z-index:1;width:clamp(30px,10vw,170px);background:repeating-linear-gradient(90deg,#5e0916 0,#a3162a 8px,#d02a3f 12px,#8e1225 18px,#5e0916 24px)}
+#invite .cur.l{left:0;clip-path:polygon(0 0,100% 0,100% 6%,40% 56%,72% 100%,0 100%)}
+#invite .cur.r{right:0;clip-path:polygon(0 0,100% 0,100% 100%,28% 100%,60% 56%,0 6%)}
+#invite .cur::after{content:"";position:absolute;top:55%;width:72%;height:9px;border-radius:5px;background:linear-gradient(#ffe08a,#b07800)}
+#invite .cur.l::after{left:0}#invite .cur.r::after{right:0}
+#invite .val{position:absolute;left:0;right:0;top:0;z-index:2;height:calc(env(safe-area-inset-top,0px) + 26px);background:linear-gradient(#7a0d1d,#b3192e);border-bottom:3px solid #d9a52a}
+#invite .val::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;background:radial-gradient(circle at 50% 0,#b3192e 0 12px,#d9a52a 12.5px 15px,transparent 15.5px) 0 0/30px 16px repeat-x}
+#invite .garl{position:absolute;left:0;right:0;top:0;height:140px;z-index:2;pointer-events:none}
+#invite .garl svg{position:absolute;inset:0;width:100%;height:100%}
+#invite .fbs i,#invite .garl i,#invite .sign i{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:currentColor;color:#ffd84a;box-shadow:0 0 7px 2px currentColor;animation:invTw 1.1s ease-in-out infinite alternate}
+#invite .sign i{width:7px;height:7px;margin:-3.5px 0 0 -3.5px}
+#invite i.c1{color:#ff5b66}#invite i.c2{color:#6ee89a}#invite i.c3{color:#fff6dc}
+@keyframes invTw{to{opacity:.3;box-shadow:none}}
+#invite.opening .fbs i,#invite.opening .garl i,#invite.opening .sign i{animation:invTw .12s linear 8 alternate;animation-delay:0s!important;box-shadow:0 0 12px 4px currentColor}
+/* marquee sign */
+#invite .sign{position:absolute;z-index:3;left:50%;top:calc(env(safe-area-inset-top,0px) + 48px);transform:translateX(-50%);margin:0;padding:9px 22px 8px;border-radius:14px;text-align:center;white-space:nowrap;background:linear-gradient(#640f1e,#3d0812);border:3px solid #e2b04a;box-shadow:0 0 0 3px #4a0a15,0 0 28px rgba(255,190,90,.35),0 10px 22px rgba(0,0,0,.55)}
+#invite .sign small{display:block;font:400 11px/1 "Jua",sans-serif;letter-spacing:.2em;color:#ffe9b8;opacity:.85}
+#invite .sign b{display:block;margin-top:4px;font:400 clamp(20px,6vw,28px)/1.1 "Jua",sans-serif;color:#ffd84a;text-shadow:0 0 12px rgba(255,200,80,.75)}
+/* spotlights: sway over the door, then lock on it */
+#invite .spot{position:absolute;top:-6vh;width:50vmin;height:160vh;margin-left:-25vmin;transform-origin:50% 0;pointer-events:none;mix-blend-mode:screen;opacity:.45;background:linear-gradient(180deg,rgba(255,246,220,.6),rgba(255,226,160,.2) 50%,rgba(255,226,160,0) 80%);clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);transform:rotate(var(--a,0deg));animation:invSway 4.6s ease-in-out infinite alternate;transition:opacity .5s}
+#invite .spot.l{left:4%}#invite .spot.r{left:96%;animation-delay:-2.3s}
+@keyframes invSway{from{transform:rotate(calc(var(--a,0deg) - 10deg))}to{transform:rotate(calc(var(--a,0deg) + 10deg))}}
+#invite.opening .spot{animation:none;opacity:.95}
+/* red carpet with gold edges, brass posts and velvet ropes */
+#invite .carpet,#invite .rail{position:absolute;left:50%;top:calc(var(--pt) + var(--ph) - 2px);bottom:0;width:calc(var(--pw)*1.6);margin-left:calc(var(--pw)*-.8)}
+#invite .carpet{clip-path:polygon(25% 0,75% 0,100% 100%,0 100%);background:linear-gradient(90deg,#b8862c,#f6d77c 50%,#b8862c)}
+#invite .carpet i{position:absolute;inset:0;clip-path:polygon(26.6% 0,73.4% 0,97% 100%,3% 100%);background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 2px,transparent 2px 7px),linear-gradient(180deg,#6e0b1b,#b51f2d 35%,#d7263d)}
+#invite .carpet i::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 0,rgba(255,236,180,.95),rgba(255,200,120,.35) 45%,transparent 75%);opacity:.22;transition:opacity 1s}
+#invite.swing .carpet i::after{opacity:1}
+#invite .rail{pointer-events:none;z-index:1}
+#invite .rail svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#invite .post{position:absolute;width:6px;margin-left:-3px;border-radius:3px;background:linear-gradient(90deg,#8a5d10,#ffe08a 45%,#b07800)}
+#invite .post::before{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c6,#d9a52a 60%,#8a5d10)}
+#invite .post::after{content:"";position:absolute;left:50%;bottom:-3px;width:20px;height:6px;margin-left:-10px;border-radius:50%;background:linear-gradient(#e0b34c,#7a5210)}
+#invite .post.n{width:9px;margin-left:-4.5px}#invite .post.n::before{width:17px;height:17px;margin-left:-8.5px;top:-9px}#invite .post.n::after{width:28px;height:8px;margin-left:-14px}
+/* the arched door */
+#invite .portal{position:absolute;left:50%;top:var(--pt);width:var(--pw);height:var(--ph);margin-left:calc(var(--pw)/-2)}
+#invite .arch{position:absolute;inset:-16px -16px 0;border-radius:calc(var(--pw)/2 + 16px) calc(var(--pw)/2 + 16px) 0 0/calc(var(--pw)*.42 + 16px) calc(var(--pw)*.42 + 16px) 0 0;background:linear-gradient(90deg,#8a5d10,#ffe08a 14%,#c99a3a 30%,#fff0b8 50%,#c99a3a 70%,#ffe08a 86%,#8a5d10);box-shadow:inset 0 0 0 3px rgba(90,50,0,.5),0 0 50px rgba(255,190,90,.35),0 24px 40px rgba(0,0,0,.6);transition:box-shadow .6s}
+#invite.opening .arch{box-shadow:inset 0 0 0 3px rgba(90,50,0,.5),0 0 90px 24px rgba(255,200,110,.65),0 24px 40px rgba(0,0,0,.6)}
+#invite .fbs{position:absolute;inset:0;z-index:1;pointer-events:none}
+#invite .room{position:absolute;inset:0;overflow:hidden;border-radius:calc(var(--pw)/2) calc(var(--pw)/2) 0 0/calc(var(--pw)*.42) calc(var(--pw)*.42) 0 0;background:radial-gradient(70% 55% at 50% 58%,#fffef6 0,#fff0c4 32%,#ffc86a 68%,#d9822a 100%)}
+#invite .rays{position:absolute;left:50%;top:58%;width:320%;aspect-ratio:1;margin:-160% 0 0 -160%;background:repeating-conic-gradient(rgba(255,255,255,.65) 0 5deg,rgba(255,255,255,0) 5deg 15deg);-webkit-mask:radial-gradient(closest-side,#000 10%,transparent 70%);mask:radial-gradient(closest-side,#000 10%,transparent 70%);opacity:0;transition:opacity .8s}
+#invite.swing .rays{opacity:1;animation:invSpin 14s linear infinite}
+@keyframes invSpin{to{transform:rotate(360deg)}}
+#invite .doors{position:absolute;inset:0;display:flex;perspective:900px;perspective-origin:50% 60%;z-index:2}
+#invite .door{flex:1;position:relative;overflow:hidden;border:0;padding:0;cursor:pointer;
   background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 7px,rgba(0,0,0,.05) 7px 8px,rgba(255,255,255,.02) 8px 15px),linear-gradient(180deg,#7d1a2b 0,#64121f 60%,#4c0d18 100%);
-  box-shadow:inset 0 0 0 8px #3f0a14,inset 0 0 0 9px #c99a3a,inset 0 0 60px rgba(0,0,0,.45);
-  transition:transform 1.75s cubic-bezier(.65,0,.2,1)}
-#invite .door.l{transform-origin:0 50%}#invite .door.r{transform-origin:100% 50%}
+  box-shadow:inset 0 0 0 6px #3f0a14,inset 0 0 0 7px #c99a3a,inset 0 0 50px rgba(0,0,0,.45);
+  transition:transform 1.5s cubic-bezier(.6,0,.25,1)}
+#invite .door.l{transform-origin:0 50%;border-top-left-radius:100% calc(var(--pw)*.42)}
+#invite .door.r{transform-origin:100% 50%;border-top-right-radius:100% calc(var(--pw)*.42)}
 #invite .door .pn{position:absolute;left:16%;right:16%;border-radius:4px;border:1px solid rgba(201,154,58,.7);box-shadow:inset 0 0 0 5px rgba(0,0,0,.14),inset 0 0 0 6px rgba(201,154,58,.35)}
-#invite .door .pn.a{top:8%;height:27%}#invite .door .pn.b{top:63%;height:28%}
-#invite .door .knob{position:absolute;top:76%;width:12px;height:30px;border-radius:6px;background:linear-gradient(90deg,#8a5d10,#ffe08a 45%,#b07800);box-shadow:0 2px 4px rgba(0,0,0,.45)}
-#invite .door.l .knob{right:18px}#invite .door.r .knob{left:18px}
-#invite .door .shade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1.75s cubic-bezier(.65,0,.2,1);pointer-events:none}
-#invite .door .half{position:absolute;top:50%;width:220px;height:220px;margin-top:-118px;pointer-events:none}
+#invite .door .pn.a{top:31%;height:14%}#invite .door .pn.b{top:72%;height:20%}
+#invite .door .knob{position:absolute;top:62%;width:10px;height:26px;border-radius:5px;background:linear-gradient(90deg,#8a5d10,#ffe08a 45%,#b07800);box-shadow:0 2px 4px rgba(0,0,0,.45)}
+#invite .door.l .knob{right:14px}#invite .door.r .knob{left:14px}
+#invite .door .shade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1.5s cubic-bezier(.6,0,.25,1);pointer-events:none}
+#invite .door .half{position:absolute;top:46%;width:220px;height:220px;margin-top:-110px;pointer-events:none;transform:scale(var(--ws))}
 #invite .door.l .half{right:-110px}#invite .door.r .half{left:-110px}
 #invite .half svg{position:absolute;inset:0;width:100%;height:100%}
 #invite .seal{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;display:grid;place-items:center;color:#ffe9b8;text-align:center;background:radial-gradient(circle at 38% 32%,#e85a5f,#b51f2d 55%,#7a0f1b);box-shadow:inset 0 0 0 5px rgba(0,0,0,.12),inset 0 0 0 7px rgba(255,214,140,.55),0 6px 14px rgba(0,0,0,.45);transition:box-shadow .5s,filter .5s}
@@ -119,22 +172,57 @@
 #invite:not(.opening) .seal{animation:invSeal 1.9s ease-in-out infinite}
 @keyframes invSeal{50%{transform:scale(1.07);box-shadow:inset 0 0 0 5px rgba(0,0,0,.12),inset 0 0 0 7px rgba(255,214,140,.8),0 0 22px 6px rgba(255,200,110,.55)}}
 #invite.opening .seal{filter:brightness(1.25);box-shadow:inset 0 0 0 5px rgba(0,0,0,.12),inset 0 0 0 7px rgba(255,214,140,.9),0 0 26px 8px rgba(255,200,110,.75)}
-#invite .seam{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;z-index:4;pointer-events:none;background:#fff3c8;box-shadow:0 0 14px 4px rgba(255,214,130,.9),0 0 60px 18px rgba(255,190,90,.5);opacity:0;transform:scaleY(.2);transition:opacity .45s ease,transform .5s cubic-bezier(.2,.8,.3,1)}
+#invite.swing .door.l{transform:rotateY(-98deg)}#invite.swing .door.r{transform:rotateY(98deg)}
+#invite.swing .door .shade{opacity:.7}
+#invite.swing .doors{pointer-events:none}
+#invite .seam{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;z-index:3;pointer-events:none;background:#fff3c8;box-shadow:0 0 14px 4px rgba(255,214,130,.9),0 0 60px 18px rgba(255,190,90,.5);opacity:0;transform:scaleY(.2);transition:opacity .45s ease,transform .5s cubic-bezier(.2,.8,.3,1)}
 #invite.opening .seam{opacity:1;transform:none}
-#invite.open .seam{opacity:0;transition:opacity .9s .25s}
-#invite .burst{position:absolute;left:50%;top:45%;width:60vmax;height:60vmax;margin:-30vmax 0 0 -30vmax;z-index:2;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(255,236,190,.95) 0,rgba(255,200,120,.45) 22%,rgba(255,170,90,0) 60%);opacity:0;transform:scale(.15)}
-#invite.open .burst{animation:invBurst 1.6s cubic-bezier(.2,.7,.3,1) forwards}
-@keyframes invBurst{25%{opacity:1}to{opacity:0;transform:scale(2.4)}}
-#invite.open .door.l{transform:rotateY(-104deg)}#invite.open .door.r{transform:rotateY(104deg)}
-#invite.open .door .shade{opacity:.7}
-#invite.open .doors{pointer-events:none}
-#invite.done .doors,#invite.done .seam,#invite.done .burst{display:none}
-#invite .dust{position:absolute;left:50%;top:45%;width:6px;height:6px;margin:-3px;border-radius:50%;z-index:4;pointer-events:none;background:#ffe39a;box-shadow:0 0 8px 2px rgba(255,214,120,.9)}
-#invite .tap{position:absolute;left:0;right:0;bottom:max(44px,calc(env(safe-area-inset-bottom,0px) + 24px));z-index:5;text-align:center;pointer-events:none;color:#ffe2a6;font:400 17px "Jua",sans-serif;animation:invTap 1.8s ease-in-out infinite}
-@keyframes invTap{50%{opacity:.35}}
-#invite.opening .tap,#invite.open .tap{display:none}
+#invite.swing .seam{opacity:0;transition:opacity .9s .25s}
+#invite .leak{position:absolute;left:10%;right:10%;bottom:-2px;height:4px;z-index:3;border-radius:2px;background:#fff1c4;box-shadow:0 0 10px 3px rgba(255,214,130,.9),0 0 46px 14px rgba(255,190,90,.4);animation:invLeak 2.6s ease-in-out infinite}
+@keyframes invLeak{50%{opacity:.5}}
+#invite.opening .leak{animation:none;box-shadow:0 0 16px 6px rgba(255,224,150,1),0 0 80px 30px rgba(255,200,110,.6)}
+#invite.swing .leak{opacity:0;transition:opacity .6s}
+/* Santa and Rudolph stand at the door, brace, then pull it open; Leo sits on the arch */
+#invite .ch{--cw:calc(var(--pw)*.46);position:absolute;z-index:4;width:var(--cw);top:calc(var(--pt) + var(--ph) - var(--cw)*1.1667 + 10px);transform-origin:50% 100%;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+#invite .ch svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 100%;filter:drop-shadow(0 8px 8px rgba(0,0,0,.45));animation:invBob 1.6s ease-in-out infinite}
+#invite .ch.r svg{animation-delay:-.8s}
+@keyframes invBob{50%{transform:translateY(-4%) scaleY(1.02)}}
+#invite .ch.s{left:calc(50% - var(--pw)/2 - var(--cw)*.58)}
+#invite .ch.r{left:calc(50% + var(--pw)/2 - var(--cw)*.42)}
+#invite.opening .ch.s{transform:translateX(7%) rotate(5deg)}
+#invite.opening .ch.r{transform:translateX(-7%) rotate(-5deg)}
+#invite.swing .ch.s{transform:translateX(-24%) rotate(-9deg);transition:transform 1.2s cubic-bezier(.5,0,.2,1)}
+#invite.swing .ch.r{transform:translateX(24%) rotate(9deg);transition:transform 1.2s cubic-bezier(.5,0,.2,1)}
+#invite .ch .glow{animation:invNose 1.4s ease-in-out infinite}
+@keyframes invNose{50%{opacity:.35}}
+#invite .leo2{--lw:calc(var(--pw)*.32);position:absolute;z-index:4;left:50%;width:var(--lw);height:var(--lw);margin-left:calc(var(--lw)/-2);top:calc(var(--pt) - var(--lw) + 2px)}
+#invite .leo2 .in{position:absolute;inset:0;transform-origin:50% 100%;animation:invBob 1.8s ease-in-out infinite}
+#invite .leo2 .ph{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#eee;box-shadow:0 0 0 4px #fff,0 0 0 8px #2f9e62,0 8px 18px rgba(0,0,0,.45)}
+#invite .leo2 .ph img{width:100%;height:100%;object-fit:cover;display:block}
+#invite .leo2 .hat{position:absolute;width:90%;left:2%;top:-21%;transform:rotate(-11deg);filter:drop-shadow(0 3px 3px rgba(0,0,0,.28))}
+#invite .leo2 .paw{position:absolute;bottom:-9%;width:30%;height:22%;border-radius:50% 50% 42% 42%;background:#fff6e6;box-shadow:0 2px 0 #d9c7a8,0 3px 6px rgba(0,0,0,.35)}
+#invite .leo2 .paw::after{content:"";position:absolute;left:0;right:0;top:0;height:45%;background:linear-gradient(90deg,transparent 31%,#d9c7a8 31% 36%,transparent 36% 64%,#d9c7a8 64% 69%,transparent 69%)}
+#invite .leo2 .paw.a{left:4%}#invite .leo2 .paw.b{right:4%}
+#invite.opening .leo2{animation:invHop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes invHop{40%{transform:translateY(-24%)}}
+#invite .say{position:absolute;z-index:5;margin:0;left:calc(50% + var(--pw)*.2);top:calc(var(--pt) - var(--pw)*.36);padding:7px 12px 6px;border-radius:14px;background:#fff;color:#c0283a;font:400 15px/1.2 "Jua",sans-serif;white-space:nowrap;box-shadow:0 4px 0 #e5d3c0;opacity:0;transform:scale(.4);transform-origin:0 100%}
+#invite .say::before{content:"";position:absolute;left:-7px;bottom:8px;border:7px solid transparent;border-left:0;border-right-color:#fff}
+#invite.opening .say{opacity:1;transform:none;transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+/* light: burst through the door, confetti, then a flash as we step in */
+#invite .burst{position:absolute;left:50%;top:50%;width:70vmax;height:70vmax;margin:-35vmax 0 0 -35vmax;z-index:4;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(255,244,210,.95) 0,rgba(255,210,130,.5) 22%,rgba(255,170,90,0) 60%);opacity:0;transform:scale(.15);mix-blend-mode:screen}
+#invite.swing .burst{animation:invBurst 1.5s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes invBurst{25%{opacity:1}to{opacity:0;transform:scale(2.2)}}
+#invite .flash{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle at 50% 50%,#fffef6 0,#fff0c8 55%,#ffd88a 100%);opacity:0}
+#invite.enter .flash{animation:invFlash 1.5s ease forwards}
+@keyframes invFlash{45%{opacity:.92}to{opacity:0}}
+#invite .dust{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;z-index:6;pointer-events:none;background:#ffe39a;box-shadow:0 0 8px 2px rgba(255,214,120,.9)}
+#invite .cf{position:absolute;z-index:6;width:8px;height:12px;margin:-6px 0 0 -4px;border-radius:2px;pointer-events:none}
+#invite .tap{position:absolute;left:0;right:0;bottom:max(30px,calc(env(safe-area-inset-bottom,0px) + 18px));z-index:5;margin:0;text-align:center;pointer-events:none;color:#ffe9b8;font:400 18px "Jua",sans-serif;text-shadow:0 2px 6px rgba(0,0,0,.85);animation:invTap 1.8s ease-in-out infinite}
+@keyframes invTap{50%{opacity:.4}}
+#invite.opening .tap{display:none}
+@media(max-width:640px){#invite .scene{--ws:.62}#invite .say{font-size:14px}}
 @media(max-width:370px){#invite .thanks{font-size:25px}#invite .card{padding:76px 14px 22px}#invite .sched span{font-size:14.5px}#invite .bubble{font-size:15.5px}#invite .date .n{font-size:34px}}
-@media(prefers-reduced-motion:reduce){#invite .snow,#invite .tap,#invite .leo .hat,#invite .seal{animation:none!important}#invite .stage{transform:none;filter:none;transition:none}#invite .card,#invite .leo,#invite .bubble,#invite .reveal{opacity:1!important;transform:none!important;animation:none!important}#invite .door,#invite .door .shade{transition:none}#invite .burst,#invite .seam{display:none}}
+@media(prefers-reduced-motion:reduce){#invite .snow,#invite .tap,#invite .leo .hat{animation:none!important}#invite .stage{transform:none;filter:none;transition:none}#invite .card,#invite .leo,#invite .bubble,#invite .reveal{opacity:1!important;transform:none!important;animation:none!important}#invite .scene *{animation:none!important;transition:none!important}#invite .burst,#invite .flash{display:none}}
 </style>
 <div id="invite" role="dialog" aria-modal="true" aria-labelledby="invThanks">
   <div class="snow" aria-hidden="true"></div>
@@ -174,13 +262,75 @@
       </div>
     </div>
   </div>
-  <div class="burst" aria-hidden="true"></div>
-  <div class="doors">
-    <button type="button" class="door l" aria-label="초대장 열기"><span class="pn a"></span><span class="pn b"></span><span class="knob"></span><span class="half"></span><span class="shade"></span></button>
-    <button type="button" class="door r" aria-label="초대장 열기" tabindex="-1"><span class="pn a"></span><span class="pn b"></span><span class="knob"></span><span class="half"></span><span class="shade"></span></button>
+  <div class="scene">
+    <div class="floor" aria-hidden="true"></div>
+    <div class="spot l" aria-hidden="true"></div><div class="spot r" aria-hidden="true"></div>
+    <div class="cur l" aria-hidden="true"></div><div class="cur r" aria-hidden="true"></div>
+    <div class="val" aria-hidden="true"></div>
+    <div class="garl" aria-hidden="true"></div>
+    <p class="sign" aria-hidden="true"><small>PLCO FLEA MARKET</small><b>플코 플리마켓</b></p>
+    <div class="carpet" aria-hidden="true"><i></i></div>
+    <div class="rail" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke">
+      <path d="M15.5 16.1Q9 48 2.5 60.8M2.5 60.8Q-2 86-7 106M84.5 16.1Q91 48 97.5 60.8M97.5 60.8Q102 86 107 106" stroke="#8c1022" stroke-width="6" vector-effect="non-scaling-stroke"/>
+      <path d="M15.5 16.1Q9 48 2.5 60.8M2.5 60.8Q-2 86-7 106M84.5 16.1Q91 48 97.5 60.8M97.5 60.8Q102 86 107 106" stroke="#e0404e" stroke-width="2" opacity=".55" vector-effect="non-scaling-stroke"/></g></svg>
+      <span class="post" style="left:15.5%;top:16.1%;height:11.9%"></span><span class="post n" style="left:2.5%;top:60.8%;height:19.2%"></span><span class="post" style="left:84.5%;top:16.1%;height:11.9%"></span><span class="post n" style="left:97.5%;top:60.8%;height:19.2%"></span></div>
+    <div class="portal">
+      <div class="arch" aria-hidden="true"></div>
+      <div class="fbs" aria-hidden="true"></div>
+      <div class="room" aria-hidden="true"><div class="rays"></div></div>
+      <div class="doors">
+        <button type="button" class="door l" aria-label="초대장 열기"><span class="pn a"></span><span class="pn b"></span><span class="knob"></span><span class="half"></span><span class="shade"></span></button>
+        <button type="button" class="door r" aria-label="초대장 열기" tabindex="-1"><span class="pn a"></span><span class="pn b"></span><span class="knob"></span><span class="half"></span><span class="shade"></span></button>
+      </div>
+      <div class="seam" aria-hidden="true"></div>
+      <div class="leak" aria-hidden="true"></div>
+    </div>
+    <div class="ch s" aria-hidden="true"><svg viewBox="0 0 120 140">
+        <ellipse cx="44" cy="134" rx="13" ry="6" fill="#2a1418"/><ellipse cx="74" cy="134" rx="13" ry="6" fill="#2a1418"/>
+        <path d="M24 128c-4-30 8-52 36-54 28 2 40 24 36 54Z" fill="#d7263d"/>
+        <path d="M60 76v44" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".95"/>
+        <rect x="22" y="118" width="76" height="12" rx="6" fill="#fff"/>
+        <rect x="26" y="99" width="68" height="9" rx="3" fill="#2a1418"/><rect x="53" y="97" width="14" height="13" rx="2" fill="none" stroke="#ffd84a" stroke-width="3"/>
+        <path d="M82 88c10-4 18-9 26-16" stroke="#d7263d" stroke-width="13" stroke-linecap="round" fill="none"/>
+        <circle cx="104" cy="75" r="6.5" fill="#fff"/><circle cx="111" cy="70" r="7.5" fill="#2f9e62"/>
+        <circle cx="58" cy="54" r="21" fill="#ffd6b8"/>
+        <path d="M34 56c0 22 12 34 24 34s24-12 24-34c-6 6-14 8-24 8s-18-2-24-8Z" fill="#fff"/>
+        <path d="M46 65c4-5 9-5 12 0 3-5 8-5 12 0-4 4-8 4-12 1-4 3-8 3-12-1Z" fill="#eee9e4"/>
+        <circle cx="58" cy="60" r="4" fill="#f4a088"/>
+        <path d="M48 51q3-3 6 0M62 51q3-3 6 0" stroke="#2a1418" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <circle cx="44" cy="58" r="3.5" fill="#ff9a9a" opacity=".7"/><circle cx="72" cy="58" r="3.5" fill="#ff9a9a" opacity=".7"/>
+        <path d="M36 44c2-22 20-34 40-30 10 2 16 10 18 20-6-4-12-4-16 0v10Z" fill="#d7263d"/>
+        <rect x="33" y="38" width="50" height="11" rx="5.5" fill="#fff"/><circle cx="95" cy="35" r="7" fill="#fff"/>
+      </svg></div>
+    <div class="ch r" aria-hidden="true"><svg viewBox="0 0 120 140">
+        <defs><radialGradient id="invNoseG"><stop offset="0" stop-color="#ff4a55" stop-opacity=".9"/><stop offset="1" stop-color="#ff4a55" stop-opacity="0"/></radialGradient></defs>
+        <rect x="38" y="108" width="16" height="26" rx="8" fill="#9a6a3e"/><rect x="68" y="108" width="16" height="26" rx="8" fill="#9a6a3e"/>
+        <ellipse cx="46" cy="134" rx="10" ry="5.5" fill="#3a2414"/><ellipse cx="76" cy="134" rx="10" ry="5.5" fill="#3a2414"/>
+        <ellipse cx="62" cy="102" rx="32" ry="28" fill="#a8743f"/>
+        <ellipse cx="60" cy="108" rx="18" ry="16" fill="#f1d9b5"/>
+        <path d="M40 90c-10-4-19-10-27-18" stroke="#a8743f" stroke-width="12" stroke-linecap="round" fill="none"/>
+        <circle cx="12" cy="71" r="6.5" fill="#3a2414"/>
+        <path d="M36 78q26 12 52 0v10q-26 12-52 0Z" fill="#2f9e62"/><path d="M44 82v10M54 85v10M64 85v10M74 83v10" stroke="#d7263d" stroke-width="3"/>
+        <rect x="74" y="86" width="10" height="22" rx="4" fill="#2f9e62"/>
+        <circle cx="60" cy="94" r="5" fill="#ffd84a" stroke="#b07800" stroke-width="1.5"/>
+        <path d="M50 30c-4-10-2-20 4-27M50 21c-7-2-11-6-13-13M52 13c4-3 5-7 3-11" stroke="#c99a5a" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M74 30c4-10 2-20-4-27M74 21c7-2 11-6 13-13M72 13c-4-3-5-7-3-11" stroke="#c99a5a" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <ellipse cx="38" cy="42" rx="10" ry="5" transform="rotate(-25 38 42)" fill="#8a5a2e"/><ellipse cx="86" cy="42" rx="10" ry="5" transform="rotate(25 86 42)" fill="#8a5a2e"/>
+        <ellipse cx="62" cy="52" rx="24" ry="22" fill="#a8743f"/>
+        <ellipse cx="58" cy="64" rx="15" ry="11" fill="#f1d9b5"/>
+        <circle class="glow" cx="55" cy="60" r="15" fill="url(#invNoseG)"/>
+        <circle cx="55" cy="60" r="7" fill="#ff2a3a"/><circle cx="53" cy="58" r="2" fill="#fff" opacity=".85"/>
+        <ellipse cx="51" cy="47" rx="3" ry="4" fill="#2a1418"/><ellipse cx="71" cy="47" rx="3" ry="4" fill="#2a1418"/>
+        <circle cx="52" cy="45.5" r="1.1" fill="#fff"/><circle cx="72" cy="45.5" r="1.1" fill="#fff"/>
+        <circle cx="42" cy="57" r="3.5" fill="#ff9a9a" opacity=".6"/><circle cx="78" cy="57" r="3.5" fill="#ff9a9a" opacity=".6"/>
+        <path d="M52 70q4 4 8 0" stroke="#5a3418" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg></div>
+    <div class="leo2" aria-hidden="true"><div class="in"><div class="ph"><img src="leo.webp" alt="" width="400" height="400" decoding="async"></div><svg class="hat" viewBox="0 0 220 150"><path d="M26 118C36 62 84 18 146 13c30-2 52 14 58 40-11-11-27-14-39-6 8 24 18 48 25 71Z" fill="url(#invHatR)"/><path d="M60 104C74 70 104 40 140 30" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="6" stroke-linecap="round"/><circle cx="204" cy="58" r="15" fill="url(#invFur)"/><rect x="12" y="104" width="196" height="34" rx="17" fill="url(#invFur)"/></svg><span class="paw a"></span><span class="paw b"></span></div></div>
+    <p class="say" aria-hidden="true">어서 오세요!</p>
   </div>
-  <div class="seam" aria-hidden="true"></div>
-  <p class="tap" aria-hidden="true">👆 문을 눌러 초대장을 열어 보세요</p>
+  <div class="burst" aria-hidden="true"></div>
+  <div class="flash" aria-hidden="true"></div>
+  <p class="tap" aria-hidden="true">👆 문을 눌러 입장하세요</p>
 </div>
 <script>
 (function(){
@@ -194,19 +344,49 @@
     '<path d="M110 196l-20 20 6-26zM110 196l20 20-6-26z" fill="#c0283a"/><path d="M110 196c-14-14-34-10-30 2 4 10 22 6 30-2zm0 0c14-14 34-10 30 2-4 10-22 6-30-2z" fill="#d93040" stroke="#8c1626" stroke-width="1.2"/><circle cx="110" cy="196" r="5" fill="#a8121f"/></svg>'+
     '<div class="seal"><span><b>2026</b>플코마켓<br>초대장</span></div>';
   inv.querySelectorAll('.door .half').forEach(h=>h.innerHTML=wreath);
-  function dust(){const n=26;for(let i=0;i<n;i++){const d=document.createElement('span');d.className='dust';inv.appendChild(d);
+  const sc=inv.querySelector('.scene'),po=inv.querySelector('.portal');
+  // string lights: round bulbs that twinkle, then flash together when the door is tapped
+  function bulb(box,x,y,i,u){const b=document.createElement('i');b.className='c'+(i%4);b.style.left=x+u;b.style.top=y+u;b.style.animationDelay=(-(i%5)*.23)+'s';box.appendChild(b)}
+  {const sg=inv.querySelector('.sign');for(let i=0;i<11;i++){bulb(sg,5+i*9,0,i,'%');bulb(sg,5+i*9,100,i+2,'%')}}
+  function lay(){if(inv.classList.contains('opening'))return;
+    const W=po.offsetWidth,H=po.offsetHeight,ry=W*.42,o=8,fb=po.querySelector('.fbs');fb.textContent='';let k=0;
+    for(let y=H-12;y>ry;y-=26){bulb(fb,-o,y,k,'px');bulb(fb,W+o,y,k+1,'px');k+=2}
+    const rx=W/2+o,r2=ry+o,n=Math.round(Math.PI*(rx+r2)/2/24);
+    for(let i=0;i<=n;i++){const t=Math.PI*i/n;bulb(fb,W/2-rx*Math.cos(t),ry-r2*Math.sin(t),k++,'px')}
+    const g=inv.querySelector('.garl'),SW=sc.offsetWidth,top=inv.querySelector('.val').offsetHeight+4,sw=SW<700?3:5,sag=SW<700?34:46;
+    const yy=x=>top+sag*Math.sin(Math.PI*((x/SW*sw)%1));let d='';for(let x=0;x<=SW;x+=4)d+=(x?'L':'M')+x+' '+yy(x).toFixed(1);
+    g.innerHTML='<svg viewBox="0 0 '+SW+' 140" preserveAspectRatio="none"><path d="'+d+'" fill="none" stroke="#1d3a24" stroke-width="2"/></svg>';
+    for(let x=15,i=0;x<SW;x+=30,i++)bulb(g,x,yy(x)+5,i,'px');
+    // spotlights aim at the door
+    const r=po.getBoundingClientRect(),q=sc.getBoundingClientRect(),cx=r.left+r.width/2-q.left,cy=r.top+r.height*.5-q.top,yT=-q.height*.06;
+    inv.querySelector('.spot.l').style.setProperty('--a',(-Math.atan2(cx-q.width*.04,cy-yT)*180/Math.PI).toFixed(1)+'deg');
+    inv.querySelector('.spot.r').style.setProperty('--a',(Math.atan2(q.width*.96-cx,cy-yT)*180/Math.PI).toFixed(1)+'deg')}
+  lay();let rq=0;addEventListener('resize',()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(lay)});
+  function center(){const r=po.getBoundingClientRect(),q=inv.getBoundingClientRect();return[r.left+r.width/2-q.left,r.top+r.height*.55-q.top]}
+  function dust(){const c=center();for(let i=0;i<30;i++){const d=document.createElement('span');d.className='dust';d.style.left=c[0]+'px';d.style.top=c[1]+'px';inv.appendChild(d);
       const a=Math.random()*Math.PI*2,r=120+Math.random()*Math.min(innerWidth,innerHeight)*.55,s=.4+Math.random()*.9;
-      const an=d.animate([{transform:'translate(0,'+((Math.random()-.5)*innerHeight*.5)+'px) scale('+s+')',opacity:0},{opacity:1,offset:.15},
+      const an=d.animate([{transform:'translate(0,'+((Math.random()-.5)*160)+'px) scale('+s+')',opacity:0},{opacity:1,offset:.15},
         {transform:'translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r+'px) scale(0)',opacity:0}],{duration:1300+Math.random()*900,delay:Math.random()*350,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
       an.onfinish=()=>d.remove()}}
+  function confetti(){const c=center(),cols=['#e0303f','#2f9e62','#ffd84a','#ffffff','#ff8fa3','#7fd3ff'],n=innerWidth<700?70:110;
+    for(let i=0;i<n;i++){const e=document.createElement('span');e.className='cf';e.style.left=c[0]+'px';e.style.top=c[1]+'px';e.style.background=cols[i%cols.length];
+      if(i%3===0){e.style.borderRadius='50%';e.style.width=e.style.height='8px'}inv.appendChild(e);
+      const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.5,v=160+Math.random()*Math.max(innerWidth,innerHeight)*.45,dx=Math.cos(a)*v,dy=Math.sin(a)*v,rot=(Math.random()-.5)*1440;
+      const an=e.animate([{transform:'translate(0,0) rotate(0deg) scale(.4)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) rotate('+rot/2+'deg) scale(1)',opacity:1,offset:.35},
+        {transform:'translate('+dx*1.25+'px,'+(dy+innerHeight*.8)+'px) rotate('+rot+'deg) scale(1)',opacity:0}],{duration:2600+Math.random()*1600,delay:Math.random()*250,easing:'cubic-bezier(.15,.6,.4,1)',fill:'forwards'});
+      an.onfinish=()=>e.remove()}}
   let opened=false;
+  // tap: lights flash and spotlights lock on, the three brace; the doors swing open into light; the camera flies in to the card
   function open(){if(opened)return;opened=true;
-    if(rm){inv.classList.add('open','done');inv.querySelector('.go').focus({preventScroll:true});return}
+    if(rm){inv.classList.add('opening','swing','open','done');inv.querySelector('.go').focus({preventScroll:true});return}
+    const c=center(),b=inv.querySelector('.burst');b.style.left=c[0]+'px';b.style.top=c[1]+'px';
     inv.classList.add('opening');
-    setTimeout(()=>{inv.classList.add('open');dust()},480);
-    setTimeout(()=>inv.classList.add('done'),2400);
-    setTimeout(()=>inv.querySelector('.go').focus({preventScroll:true}),3900)}
-  inv.querySelectorAll('.door').forEach(d=>d.addEventListener('click',open));
+    setTimeout(()=>{inv.classList.add('swing');confetti();dust()},700);
+    setTimeout(()=>inv.classList.add('enter'),2000);
+    setTimeout(()=>inv.classList.add('open'),2150);
+    setTimeout(()=>inv.classList.add('done'),3500);
+    setTimeout(()=>inv.querySelector('.go').focus({preventScroll:true}),5200)}
+  sc.addEventListener('click',open);
   // fade out, then go to the chosen page (market/ or booth/)
   inv.addEventListener('click',e=>{const l=e.target.closest('a[data-inv]');if(!l||rm||e.metaKey||e.ctrlKey||e.shiftKey)return;
     e.preventDefault();inv.classList.add('bye');setTimeout(()=>{location.href=l.href},480)});
