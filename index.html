@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코 플리마켓 초대장</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxleo8">
+<meta name="plco-ver" content="mxleo9">
 <script>
-(function(){const V='mxleo8';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxleo9';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -54,7 +54,8 @@
 #invite .leo{position:absolute;left:2px;top:-118px;width:104px;height:174px;z-index:2;opacity:0;transform-origin:50% 62%}
 #invite .leo .cut{position:absolute;left:0;top:0}
 #invite .leo .cut.bk{clip-path:inset(0 0 38% 0)}
-#invite .leo .cut.fr{transform:scaleY(.78);transform-origin:50% 62%;clip-path:inset(61.5% 0 0 0);-webkit-mask:linear-gradient(#000 66%,transparent 72%),linear-gradient(90deg,transparent 17%,#000 23%,#000 44%,transparent 48.5%,transparent 52%,#000 56%,#000 81%,transparent 87%);mask:linear-gradient(#000 66%,transparent 72%),linear-gradient(90deg,transparent 17%,#000 23%,#000 44%,transparent 48.5%,transparent 52%,#000 56%,#000 81%,transparent 87%);filter:none}
+#invite .leo .cut.fr{transform:scaleY(.78);transform-origin:50% 62%;clip-path:inset(61.5% 0 0 0);-webkit-mask:radial-gradient(ellipse 24% 8% at 47% 61.5%,#000 45%,transparent 100%),linear-gradient(90deg,transparent 22%,#000 28%,#000 42.5%,transparent 47.5%,transparent 48.5%,#000 53%,#000 66.5%,transparent 72%);mask:radial-gradient(ellipse 24% 8% at 47% 61.5%,#000 45%,transparent 100%),linear-gradient(90deg,transparent 22%,#000 28%,#000 42.5%,transparent 47.5%,transparent 48.5%,#000 53%,#000 66.5%,transparent 72%);filter:none}
+#invite .leo .sh{position:absolute;left:18%;right:22%;top:calc(62% + 2px);height:16px;border-radius:50%;background:radial-gradient(closest-side,rgba(70,20,30,.32),rgba(70,20,30,0));pointer-events:none}
 #invite .leo .cut,#invite .leo2 .cut{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
 #invite .leo .hat{position:absolute;width:68%;left:11%;top:-8%;transform:rotate(-14deg);transform-origin:50% 90%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.28))}
 #invite.open .leo{animation:invLeo .8s 1.35s cubic-bezier(.3,1.5,.5,1) forwards}
@@ -231,6 +232,7 @@
     <div class="card">
       <div class="leo" aria-hidden="true">
         <img class="cut bk" src="leo-sit5.webp" alt="" width="300" height="501" decoding="async">
+        <span class="sh"></span>
         <img class="cut fr" src="leo-sit5.webp" alt="" width="300" height="501" decoding="async">
         <svg class="hat" viewBox="0 0 220 150">
           <defs>
