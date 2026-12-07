@@ -4,16 +4,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코 플리마켓 초대장</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxsnow2">
+<meta name="plco-ver" content="mxmf4">
 <script>
-(function(){const V='mxsnow2';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxmf4';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
 </script>
 <style>[hidden]:not([hidden=until-found i]){display:none!important}html,body{margin:0;background:#22101a;color:#fff4ea}img{max-width:100%}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <script>if(location.hash==='#admin')location.replace('market/#admin')</script>
 </head><body>
 <style>
@@ -28,6 +28,14 @@
 /* the room behind the doors: it comes forward as the doors open */
 #invite .stage{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;display:flex;padding:max(160px,calc(env(safe-area-inset-top,0px) + 144px)) 18px max(28px,env(safe-area-inset-bottom,0px));transform:scale(.9);filter:blur(6px) brightness(.6);transition:transform 1.9s cubic-bezier(.2,.7,.2,1),filter 1.6s ease}
 #invite.open .stage{transform:none;filter:none}
+/* gold cursive "Merry Fleamas": sits on the snow, behind the card, rising from left to upper right */
+#invite .mf{position:absolute;left:50%;top:50%;margin:0;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%) rotate(-16deg);font:400 clamp(84px,12vw,190px)/1 "Great Vibes",cursive}
+#invite .mf span{display:block;padding:.1em .2em .25em;background:linear-gradient(100deg,#a8781e 0,#f6d77c 22%,#fff3c6 34%,#d9a52a 50%,#fbe3a0 66%,#b8862c 82%,#f1cf6a 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45));opacity:0}
+#invite.open .mf span{animation:invMf 1.6s .9s ease-out forwards,invGold 6s 2.5s ease-in-out infinite}
+@keyframes invMf{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:.95;clip-path:inset(0 0 0 0)}}
+@keyframes invGold{50%{background-position:100% 0}}
+@media(max-width:640px){#invite .mf{top:max(128px,calc(env(safe-area-inset-top,0px) + 112px));font-size:clamp(60px,18vw,92px);transform:translate(-50%,-50%) rotate(-10deg)}}
+@media(prefers-reduced-motion:reduce){#invite .mf span{opacity:.95!important;animation:none!important;clip-path:none!important}}
 
 /* card */
 #invite .card{position:relative;flex:none;margin:auto;width:min(400px,100%);padding:78px 16px 24px;text-align:center;border:10px solid transparent;border-radius:30px;background:linear-gradient(#fffdf7,#fffdf7) padding-box,repeating-linear-gradient(-45deg,#e0303f 0 14px,#fff 14px 28px) border-box;box-shadow:0 26px 60px rgba(0,0,0,.55);opacity:0;transform:translateY(24px)}
@@ -122,6 +130,7 @@
 </style>
 <div id="invite" role="dialog" aria-modal="true" aria-labelledby="invThanks">
   <div class="snow" aria-hidden="true"></div>
+  <p class="mf" aria-hidden="true"><span>Merry Fleamas</span></p>
   <div class="stage">
     <div class="card">
       <div class="leo" aria-hidden="true">
