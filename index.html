@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코 플리마켓 초대장</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxleo2">
+<meta name="plco-ver" content="mxleo3">
 <script>
-(function(){const V='mxleo2';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxleo3';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -26,7 +26,7 @@
 @keyframes invSnow{to{background-position:30px 600px,20px 384px}}
 
 /* the room behind the doors: it comes forward as the doors open */
-#invite .stage{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;display:flex;padding:max(192px,calc(env(safe-area-inset-top,0px) + 176px)) 18px max(28px,env(safe-area-inset-bottom,0px));transform:scale(.9);filter:blur(6px) brightness(.6);transition:transform 1.9s cubic-bezier(.2,.7,.2,1),filter 1.6s ease}
+#invite .stage{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;display:flex;padding:max(202px,calc(env(safe-area-inset-top,0px) + 186px)) 18px max(28px,env(safe-area-inset-bottom,0px));transform:scale(.9);filter:blur(6px) brightness(.6);transition:transform 1.9s cubic-bezier(.2,.7,.2,1),filter 1.6s ease}
 #invite.open .stage{transform:none;filter:none}
 /* gold cursive "Merry Plistmas" (PL = PLCO): one word on each side, on a rising diagonal, never hidden by the card */
 #invite .mf{position:absolute;inset:0;margin:0;pointer-events:none;white-space:nowrap;font:400 clamp(50px,calc((100vw - 440px)/8.6),130px)/1 "Great Vibes",cursive}
@@ -38,10 +38,10 @@
 @keyframes invMf{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
 @keyframes invGold{50%{background-position:100% 0}}
 @media(max-width:640px){
-  #invite .mf{font-size:clamp(32px,9.6vw,44px)}
+  #invite .mf{font-size:clamp(30px,9vw,40px)}
   #invite .mf span{padding:.12em .06em .28em}
-  #invite .mf .w1{top:calc(env(safe-area-inset-top,0px) + 140px);right:calc(50% + 72px);transform:rotate(-12deg)}
-  #invite .mf .w2{top:calc(env(safe-area-inset-top,0px) + 94px);left:calc(50% + 72px);transform:rotate(-12deg)}
+  #invite .mf .w1{top:calc(env(safe-area-inset-top,0px) + 146px);left:132px;right:auto;transform:rotate(-12deg)}
+  #invite .mf .w2{top:calc(env(safe-area-inset-top,0px) + 112px);left:214px;transform:rotate(-12deg)}
 }
 @media(prefers-reduced-motion:reduce){#invite .mf span{opacity:1!important;animation:none!important;clip-path:none!important}}
 
@@ -51,16 +51,15 @@
 @keyframes invCard{to{opacity:1;transform:none}}
 
 /* Leo */
-#invite .leo{position:absolute;left:50%;bottom:calc(100% + 4px);width:128px;margin-left:-64px;z-index:2;opacity:0}
+#invite .leo{position:absolute;left:4px;bottom:calc(100% + 2px);width:94px;z-index:2;opacity:0;transform-origin:50% 100%}
 #invite .leo .cut,#invite .leo2 .cut{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
-#invite .leo .paw{position:absolute;bottom:-14px;width:30%;height:22px;border-radius:50% 50% 42% 42%;background:#fff6e6;box-shadow:0 2px 0 #d9c7a8,0 3px 6px rgba(0,0,0,.3)}#invite .leo .paw.a{left:12%}#invite .leo .paw.b{right:12%}
-#invite .leo .hat{position:absolute;width:62%;left:13%;top:-22%;transform:rotate(-14deg);transform-origin:50% 90%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.28))}
+#invite .leo .hat{position:absolute;width:68%;left:11%;top:-8%;transform:rotate(-14deg);transform-origin:50% 90%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.28))}
 #invite.open .leo{animation:invLeo .8s 1.35s cubic-bezier(.3,1.5,.5,1) forwards}
 @keyframes invLeo{from{opacity:0;transform:translateY(26px) scale(.6)}to{opacity:1;transform:none}}
 #invite.open .leo .hat{animation:invHat 2.6s 2.2s ease-in-out infinite}
 @keyframes invHat{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(-9deg)}}
-#invite .bubble{position:absolute;left:0;right:0;top:-178px;z-index:3;width:max-content;max-width:calc(100% - 20px);margin:0 auto;white-space:nowrap;padding:9px 16px;border-radius:18px;background:#c0283a;color:#fff;font:400 17px/1.3 "Jua",sans-serif;box-shadow:0 4px 0 #8c1626;opacity:0}
-#invite .bubble::before{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:9px solid transparent;border-bottom:0;border-top-color:#c0283a}
+#invite .bubble{position:absolute;left:106px;right:auto;top:-142px;z-index:3;width:max-content;max-width:none;margin:0;transform-origin:0 50%;white-space:nowrap;padding:9px 16px;border-radius:18px;background:#c0283a;color:#fff;font:400 17px/1.3 "Jua",sans-serif;box-shadow:0 4px 0 #8c1626;opacity:0}
+#invite .bubble::before{content:"";position:absolute;left:-8px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:0;border-right-color:#c0283a}
 #invite.open .bubble{animation:invPop .5s 1.85s cubic-bezier(.3,1.6,.5,1) forwards}
 @keyframes invPop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
 
@@ -100,7 +99,7 @@
 
 /* entrance: Santa, Leo and Rudolph open a glowing arched door at the end of a red carpet, then the camera flies in */
 #invite:not(.done) .snow{z-index:4}
-#invite .scene{--pw:min(64vw,340px,40vh);--ph:calc(var(--pw)*1.45);--lw:min(calc(var(--pw)*.5),130px);--pt:max(calc(env(safe-area-inset-top,0px) + 136px + var(--lw)),calc(50% - var(--ph)/2 + 14px));--ws:.8;
+#invite .scene{--pw:min(64vw,340px,40vh);--ph:calc(var(--pw)*1.45);--lw:calc(var(--ph)*.25);--pt:max(calc(env(safe-area-inset-top,0px) + 140px),calc(50% - var(--ph)/2 + 14px));--ws:.8;
   position:absolute;inset:0;z-index:3;overflow:hidden;cursor:pointer;background:radial-gradient(90% 60% at 50% 42%,#5c1a2d 0,#2c0d19 55%,#14060c 100%);
   transform-origin:50% calc(var(--pt) + var(--ph)*.55);transition:transform 1.4s cubic-bezier(.6,0,.35,1),opacity .75s ease .6s}
 #invite.enter .scene{transform:scale(3.4);opacity:0;pointer-events:none}
@@ -195,17 +194,16 @@
 #invite.swing .ch.r{transform:translateX(24%) rotate(9deg);transition:transform 1.2s cubic-bezier(.5,0,.2,1)}
 #invite .ch .glow{animation:invNose 1.4s ease-in-out infinite}
 @keyframes invNose{50%{opacity:.35}}
-#invite .leo2{position:absolute;z-index:4;left:50%;width:var(--lw);margin-left:calc(var(--lw)/-2);top:calc(var(--pt) - var(--lw)*.864 - 4px)}
+#invite .leo2{position:absolute;z-index:4;left:50%;width:var(--lw);margin-left:calc(var(--lw)/-2);top:calc(var(--pt) + var(--ph) + 14px - var(--lw)*1.67)}
 #invite .leo2 .in{position:relative;transform-origin:50% 100%;animation:invBob 1.8s ease-in-out infinite}
+#invite .leo2 .hat{position:absolute;width:68%;left:11%;top:-8%;transform:rotate(-14deg);filter:drop-shadow(0 3px 3px rgba(0,0,0,.28))}
 
-#invite .leo2 .hat{position:absolute;width:62%;left:13%;top:-22%;transform:rotate(-14deg);filter:drop-shadow(0 3px 3px rgba(0,0,0,.28))}
-#invite .leo2 .paw{position:absolute;bottom:-11%;width:30%;height:22%;border-radius:50% 50% 42% 42%;background:#fff6e6;box-shadow:0 2px 0 #d9c7a8,0 3px 6px rgba(0,0,0,.35)}
-#invite .leo .paw::after,#invite .leo2 .paw::after{content:"";position:absolute;left:0;right:0;top:0;height:45%;background:linear-gradient(90deg,transparent 31%,#d9c7a8 31% 36%,transparent 36% 64%,#d9c7a8 64% 69%,transparent 69%)}
-#invite .leo2 .paw.a{left:12%}#invite .leo2 .paw.b{right:12%}
+
+
 #invite.opening .leo2{animation:invHop .7s cubic-bezier(.3,1.6,.5,1)}
 @keyframes invHop{40%{transform:translateY(-24%)}}
-#invite .say{position:absolute;z-index:5;margin:0;left:calc(50% + var(--pw)*.26);top:calc(var(--pt) - var(--pw)*.46);padding:7px 12px 6px;border-radius:14px;background:#fff;color:#c0283a;font:400 15px/1.2 "Jua",sans-serif;white-space:nowrap;box-shadow:0 4px 0 #e5d3c0;opacity:0;transform:scale(.4);transform-origin:0 100%}
-#invite .say::before{content:"";position:absolute;left:-7px;bottom:8px;border:7px solid transparent;border-left:0;border-right-color:#fff}
+#invite .say{position:absolute;z-index:5;margin:0;left:calc(50% + var(--lw)/2 + 6px);top:calc(var(--pt) + var(--ph) + 14px - var(--lw)*1.5);padding:7px 12px 6px;border-radius:14px;background:#fff;color:#c0283a;font:400 15px/1.2 "Jua",sans-serif;white-space:nowrap;box-shadow:0 4px 0 #e5d3c0;opacity:0;transform:scale(.4);transform-origin:0 50%}
+#invite .say::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:0;border-right-color:#fff}
 #invite.opening .say{opacity:1;transform:none;transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .2s}
 /* light: burst through the door, confetti, then a flash as we step in */
 #invite .burst{position:absolute;left:50%;top:50%;width:70vmax;height:70vmax;margin:-35vmax 0 0 -35vmax;z-index:4;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(255,244,210,.95) 0,rgba(255,210,130,.5) 22%,rgba(255,170,90,0) 60%);opacity:0;transform:scale(.15);mix-blend-mode:screen}
@@ -220,7 +218,7 @@
 @keyframes invTap{50%{opacity:.4}}
 #invite.opening .tap{display:none}
 @media(max-width:640px){#invite .scene{--ws:.62}#invite .say{font-size:14px}}
-@media(max-width:370px){#invite .thanks{font-size:25px}#invite .card{padding:28px 14px 22px}#invite .sched span{font-size:14.5px}#invite .bubble{font-size:15.5px}#invite .date .n{font-size:34px}}
+@media(max-width:370px){#invite .thanks{font-size:25px}#invite .card{padding:28px 14px 22px}#invite .sched span{font-size:14.5px}#invite .bubble{font-size:14.5px;padding:8px 12px}#invite .date .n{font-size:34px}}
 @media(prefers-reduced-motion:reduce){#invite .snow,#invite .tap,#invite .leo .hat{animation:none!important}#invite .stage{transform:none;filter:none;transition:none}#invite .card,#invite .leo,#invite .bubble,#invite .reveal{opacity:1!important;transform:none!important;animation:none!important}#invite .scene *{animation:none!important;transition:none!important}#invite .burst,#invite .flash{display:none}}
 </style>
 <div id="invite" role="dialog" aria-modal="true" aria-labelledby="invThanks">
@@ -229,7 +227,7 @@
   <div class="stage">
     <div class="card">
       <div class="leo" aria-hidden="true">
-        <img class="cut" src="leo-cut.webp" alt="" width="360" height="311" decoding="async">
+        <img class="cut" src="leo-body.webp" alt="" width="300" height="501" decoding="async">
         <svg class="hat" viewBox="0 0 220 150">
           <defs>
             <linearGradient id="invHatR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef3b45"/><stop offset="1" stop-color="#a8121f"/></linearGradient>
@@ -241,7 +239,6 @@
           <rect x="12" y="104" width="196" height="34" rx="17" fill="url(#invFur)"/>
           <g fill="#fff" opacity=".9"><circle cx="24" cy="106" r="7"/><circle cx="48" cy="104" r="7"/><circle cx="74" cy="103" r="7"/><circle cx="100" cy="103" r="7"/><circle cx="126" cy="103" r="7"/><circle cx="152" cy="104" r="7"/><circle cx="178" cy="105" r="7"/><circle cx="198" cy="108" r="6"/></g>
         </svg>
-        <span class="paw a"></span><span class="paw b"></span>
       </div>
       <p class="bubble" aria-label="레오: 형아, 누나 모두 수고했어요!">형아, 누나 모두 수고했어요!</p>
       <h2 class="thanks reveal r1" id="invThanks">플코에서 보낸 한 해,<br>수고 많으셨습니다</h2>
@@ -325,7 +322,7 @@
         <circle cx="42" cy="57" r="3.5" fill="#ff9a9a" opacity=".6"/><circle cx="78" cy="57" r="3.5" fill="#ff9a9a" opacity=".6"/>
         <path d="M52 70q4 4 8 0" stroke="#5a3418" stroke-width="2" fill="none" stroke-linecap="round"/>
       </svg></div>
-    <div class="leo2" aria-hidden="true"><div class="in"><img class="cut" src="leo-cut.webp" alt="" width="360" height="311" decoding="async"><svg class="hat" viewBox="0 0 220 150"><path d="M26 118C36 62 84 18 146 13c30-2 52 14 58 40-11-11-27-14-39-6 8 24 18 48 25 71Z" fill="url(#invHatR)"/><path d="M60 104C74 70 104 40 140 30" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="6" stroke-linecap="round"/><circle cx="204" cy="58" r="15" fill="url(#invFur)"/><rect x="12" y="104" width="196" height="34" rx="17" fill="url(#invFur)"/></svg><span class="paw a"></span><span class="paw b"></span></div></div>
+    <div class="leo2" aria-hidden="true"><div class="in"><img class="cut" src="leo-body.webp" alt="" width="300" height="501" decoding="async"><svg class="hat" viewBox="0 0 220 150"><path d="M26 118C36 62 84 18 146 13c30-2 52 14 58 40-11-11-27-14-39-6 8 24 18 48 25 71Z" fill="url(#invHatR)"/><path d="M60 104C74 70 104 40 140 30" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="6" stroke-linecap="round"/><circle cx="204" cy="58" r="15" fill="url(#invFur)"/><rect x="12" y="104" width="196" height="34" rx="17" fill="url(#invFur)"/></svg></div></div>
     <p class="say" aria-hidden="true">어서 오세요!</p>
   </div>
   <div class="burst" aria-hidden="true"></div>
