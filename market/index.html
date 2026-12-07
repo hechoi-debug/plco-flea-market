@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코 플리마켓</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxsnow2">
+<meta name="plco-ver" content="mxlist3">
 <script>
-(function(){const V='mxsnow2';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxlist3';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -617,7 +617,7 @@ a.booth .bgo{flex:none;font:400 14px "Jua",sans-serif;color:#fff;background:var(
 <main class="band"><div class="wrap">
   <p class="status" id="status" role="status"></p>
   <details class="sell" id="sell" hidden>
-    <summary><span>내 물건 팔기<small>플코 구성원이면 누구나 올릴 수 있어요</small></span><span class="cntp" id="sellCount">내 상품 0개</span></summary>
+    <summary><span>내 물건 등록하기<small>플코 구성원이면 누구나 올릴 수 있어요</small></span><span class="cntp" id="sellCount">내 상품 0개</span></summary>
     <div class="sellin">
       <form class="box" id="addForm">
         <h3 id="fTitle">상품 올리기</h3>
@@ -637,12 +637,11 @@ a.booth .bgo{flex:none;font:400 14px "Jua",sans-serif;color:#fff;background:var(
       <div class="box"><h3>내가 올린 상품</h3><div class="ilist" id="myList"></div><p class="small">상품 등록·수정은 찜하기가 열려 있는 동안만 할 수 있어요.</p></div>
     </div>
   </details>
-  <a class="booth" id="booth" href="../booth/"><span style="font:400 20px Jua,sans-serif;color:var(--ink)">🎪 미니 부스 운영 정보<small style="display:block;font:400 13px 'Noto Sans KR',sans-serif;color:var(--soft);margin-top:2px">사랑의 삼행시 우체통 · 만들기 부스</small></span><span class="bgo">보러 가기 →</span></a>
   <section class="rank" id="rank" hidden>
     <h2><span class="live" id="liveTag">LIVE</span><span id="rankTitle">실시간 인기 순위</span> <small id="rankSub">찜이 많은 순서예요. 여럿이 찜한 물건은 현장에서 경매·게임으로!</small></h2>
     <ol class="rlist" id="rlist"></ol>
   </section>
-  <h2 id="allTitle" hidden>전체 상품</h2>
+  <h2 id="allTitle" hidden>🎁 전체 상품 <span class="acnt" id="allCnt"></span></h2>
   <div id="grid" class="grid"></div>
 </div></main>
 
@@ -745,7 +744,7 @@ function render(){
   const t=counts(),list=ranked(),top=Math.max(1,...list.map(i=>t[i.id]||0)),locked=!isOpen()||!me;
   // live ranking
   const rk=list.filter(i=>t[i.id]).slice(0,5);
-  $('#liveTag').textContent=isOpen()?'LIVE':'확정';$('#rankTitle').textContent=isOpen()?'실시간 인기 순위':'찜 마감 · 인기 TOP 5';$('#rankSub').textContent=isOpen()?'찜이 많은 순서예요. 여럿이 찜한 물건은 현장에서 경매·게임으로!':'찜한 사람이 여럿이면 현장에서 경매 또는 게임! 이기면 판매자가 정한 원가에 가져가요';$('#rank').hidden=!ready||!rk.length;$('#allTitle').hidden=!ready||!list.length;
+  $('#liveTag').textContent=isOpen()?'LIVE':'확정';$('#rankTitle').textContent=isOpen()?'실시간 인기 순위':'찜 마감 · 인기 TOP 5';$('#rankSub').textContent=isOpen()?'찜이 많은 순서예요. 여럿이 찜한 물건은 현장에서 경매·게임으로!':'찜한 사람이 여럿이면 현장에서 경매 또는 게임! 이기면 판매자가 정한 원가에 가져가요';$('#rank').hidden=!ready||!rk.length;$('#allTitle').hidden=!ready||!list.length;$('#allCnt').textContent=list.length+'개';
   const rb=fx.snap('#rlist [data-key]');
   $('#rlist').innerHTML=rk.map((it,i)=>`<li class="${i===0?'r1':''}" data-key="${esc(it.id)}" data-n="${t[it.id]}" data-open="${esc(it.id)}"><span class="no">${i+1}</span>${thumb(it)}<span class="rt"><strong>${esc(it.name)}</strong><span>판매 ${sellerTag(it,'span')}</span></span><span class="hc">♥ ${t[it.id]}</span><span class="bar"><i style="width:${Math.round(t[it.id]/top*100)}%"></i></span></li>`).join('');
   fx.after('#rlist [data-key]',rb,'.hc');
@@ -1002,4 +1001,47 @@ body .hot{font:400 12px "Jua",sans-serif;padding:5px 7px 4px}
     else{const r=document.getElementById('rank');t=r&&!r.hidden?r:document.getElementById('grid')}
     if(t){const bar=document.querySelector('.tl');scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-((bar&&bar.offsetHeight)||0)-12),behavior:'smooth'})}})()})();
 </script>
+<button type="button" class="sellfab" id="sellFab" hidden>＋ 물건 등록</button>
+<script>
+// floating "register" button: shown while the sell box is available but off screen
+(function(){const f=document.getElementById('sellFab'),s=document.getElementById('sell');if(!f||!s)return;let seen=false;
+  const upd=()=>{f.hidden=s.hidden||seen};
+  new IntersectionObserver(es=>{seen=es[0].isIntersecting;upd()}).observe(s);
+  new MutationObserver(upd).observe(s,{attributes:true,attributeFilter:['hidden']});
+  f.addEventListener('click',()=>{s.open=true;const bar=document.querySelector('.tl');
+    scrollTo({top:Math.max(0,s.getBoundingClientRect().top+scrollY-((bar&&bar.offsetHeight)||0)-12),behavior:'smooth'})});upd()})();
+</script>
+<style>
+/* page tabs stay on one line */
+body .pagenav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px;padding:10px 10px 0}
+body .pagenav::-webkit-scrollbar{display:none}
+body .pagenav a{flex:none;white-space:nowrap;padding:6px 11px}
+@media(max-width:480px){body .pagenav a{flex:1 1 0;min-width:0;text-align:center;font-size:12.5px;padding:6px 2px;letter-spacing:-.02em}}
+/* register: always reachable, stronger glow */
+.sellfab{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:40;border:2px solid #ffd84a;border-radius:99px;padding:10px 16px 9px;cursor:pointer;font:400 16px "Jua",sans-serif;color:#fff;background:linear-gradient(180deg,#e0413f,#b8202f);box-shadow:0 4px 0 #7e1220,0 10px 24px rgba(0,0,0,.45)}
+.sellfab:active{transform:translateY(2px);box-shadow:0 2px 0 #7e1220}
+.sellfab:focus-visible{outline:3px solid #ffd84a;outline-offset:3px}
+body .sell{box-shadow:0 0 0 4px rgba(255,216,74,.25),0 0 30px rgba(255,216,74,.22),0 8px 22px rgba(0,0,0,.3)}
+/* item list: a clear section title with a count */
+body #allTitle{margin:6px 0 14px;font-size:30px;color:#fff4ea}
+#allTitle .acnt{font:400 15px/1 "Jua",sans-serif;color:#2a1418;background:#ffd84a;border-radius:999px;padding:6px 11px 5px}
+/* phones: two big photo cards per row instead of small thumbnails */
+@media(max-width:640px){
+  body #allTitle{font-size:25px}
+  body .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+  body .row{display:flex;flex-direction:column;gap:7px;padding:7px 7px 9px;border-radius:16px;box-shadow:0 4px 0 #12060c}
+  body .row.mine{box-shadow:0 0 0 3px var(--red),0 4px 0 #12060c}
+  body .th{width:100%;aspect-ratio:1;border-radius:12px}
+  body .th>span:first-child{font-size:46px}
+  body .rk{left:6px;top:6px;font-size:12px;padding:4px 7px 3px;border-radius:8px}
+  body .inf{display:flex;flex-direction:column;gap:2px;padding:0 3px;align-items:stretch}
+  body .seller{font-size:12px}
+  body .nm{font-size:17px;line-height:1.25}
+  body .price{margin-top:2px}
+  body .lk{font-size:12px;-webkit-line-clamp:1}
+  body .ft{display:flex;justify-content:stretch;margin-top:6px;gap:6px}
+  body .heart{flex:1;height:36px;font-size:14px}
+  body .cmb{flex:none;height:36px;min-width:46px}
+}
+</style>
 </body></html>
