@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코 플리마켓</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mx8nu4vq">
+<meta name="plco-ver" content="mxfleas1">
 <script>
-(function(){const V='mx8nu4vq';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxfleas1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -583,12 +583,12 @@ a.booth .bgo{flex:none;font:400 14px "Jua",sans-serif;color:#fff;background:var(
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
-<nav class="pagenav" aria-label="플코마켓 페이지"><a href="../">💌 초대장</a><a href="../market/" aria-current="page">🛍️ 플리마켓</a><a href="../booth/">🎪 미니 부스</a></nav>
+<nav class="pagenav" aria-label="플코마켓 페이지"><a href="../">💌 초대장</a><a href="../market/" aria-current="page">🛍️ 플리마켓</a><a href="../booth/">🎪 미니 부스</a><a href="../map/">🗺️ 안내도</a></nav>
 <section class="tl band" aria-label="플코마켓 일정"><div class="wrap"><ol class="tline" id="tline">
   <li data-end="2026-12-15"><span class="when">~ 12/15(화)</span><span class="rail" aria-hidden="true"><i></i></span><strong>물건 등록</strong><span class="sub">영업일 일주일 전까지</span></li>
-  <li data-end="2026-12-18"><span class="when">~ 12/18(금)</span><span class="rail" aria-hidden="true"><i></i></span><strong>찜하기</strong><span class="sub">TOP 5는 현장 경매로</span></li>
+  <li data-end="2026-12-18"><span class="when">~ 12/18(금)</span><span class="rail" aria-hidden="true"><i></i></span><strong>찜하기</strong><span class="sub">여럿이 찜하면 경매·게임</span></li>
   <li data-end="2026-12-21"><span class="when">12/18 ~ 12/21</span><span class="rail" aria-hidden="true"><i></i></span><strong>물건 제출</strong><span class="sub">18일(금)·21일(월) 이틀, 라운지 자율 제출</span></li>
-  <li data-end="2026-12-22"><span class="when">12/22(화) 10~12시</span><span class="rail" aria-hidden="true"><i></i></span><strong>플코마켓 오픈</strong><span class="sub">현장 판매 · 경매</span></li>
+  <li data-end="2026-12-22"><span class="when">12/22(화) 10~12시</span><span class="rail" aria-hidden="true"><i></i></span><strong>플코마켓 오픈</strong><span class="sub">현장 판매 · 경매 · 게임</span></li>
 </ol></div></section>
 
 <div class="likebar band" aria-live="polite"><div class="wrap cb">
@@ -602,7 +602,7 @@ a.booth .bgo{flex:none;font:400 14px "Jua",sans-serif;color:#fff;background:var(
     <div class="bulbs" id="bulbs" aria-hidden="true"></div>
     <svg class="tree" id="tree" aria-hidden="true"></svg>
     <div class="head">
-      <p class="kicker px">PLCO FLEA MARKET</p>
+      <p class="kicker px">PLCO FLEA MARKET · MERRY FLEAMAS</p>
       <h1>구매하고 싶은 물건에<br><em>♥ 하트</em>를 눌러 주세요</h1>
     </div>
     <div class="badge" aria-hidden="true"><span><b>2026</b>연말<br>플·플·마</span></div>
@@ -610,7 +610,7 @@ a.booth .bgo{flex:none;font:400 14px "Jua",sans-serif;color:#fff;background:var(
   <ol class="stages" id="steps">
     <li><span class="px">STAGE 1</span><strong>찜하기</strong><span class="d">구매하고 싶은 물건에 ♥를 눌러 주세요. 판매자에게 상품 관련 질문이나 네고 문의도 남길 수 있어요</span></li>
     <li><span class="px">STAGE 2</span><strong>인기 순위</strong><span class="d">찜이 많은 순서대로 순위가 실시간으로 바뀌어요</span></li>
-    <li><span class="px">STAGE 3</span><strong>현장 경매</strong><span class="d">인기 TOP 5 상품은 행사 당일 현장에서 경매를 진행해요</span></li>
+    <li><span class="px">STAGE 3</span><strong>경매 · 게임</strong><span class="d">찜한 사람이 여럿이면 현장에서 경매 또는 게임! 이기면 판매자가 정한 원가에 가져가요</span></li>
   </ol>
 </div></header>
 
@@ -639,7 +639,7 @@ a.booth .bgo{flex:none;font:400 14px "Jua",sans-serif;color:#fff;background:var(
   </details>
   <a class="booth" id="booth" href="../booth/"><span style="font:400 20px Jua,sans-serif;color:var(--ink)">🎪 미니 부스 운영 정보<small style="display:block;font:400 13px 'Noto Sans KR',sans-serif;color:var(--soft);margin-top:2px">사랑의 삼행시 우체통 · 만들기 부스</small></span><span class="bgo">보러 가기 →</span></a>
   <section class="rank" id="rank" hidden>
-    <h2><span class="live" id="liveTag">LIVE</span><span id="rankTitle">실시간 인기 순위</span> <small id="rankSub">찜이 많은 순서예요. TOP 5는 현장 경매에 올라요</small></h2>
+    <h2><span class="live" id="liveTag">LIVE</span><span id="rankTitle">실시간 인기 순위</span> <small id="rankSub">찜이 많은 순서예요. 여럿이 찜한 물건은 현장에서 경매·게임으로!</small></h2>
     <ol class="rlist" id="rlist"></ol>
   </section>
   <h2 id="allTitle" hidden>전체 상품</h2>
@@ -741,11 +741,11 @@ function render(){
   [...$('#steps').children].forEach((li,i)=>li.classList.toggle('on',ph==='closed'?i===2:i<2));
   const myN=Object.keys(mine.likes||{}).filter(id=>items.some(i=>i.id===id)).length;
   $('#myN').textContent=myN;
-  $('#wNote').textContent=!ready?'불러오는 중이에요…':!me?'서버에 연결하는 중이에요. 잠시 후 다시 열어 주세요.':!isOpen()?'찜하기가 마감됐어요. 인기 TOP 5는 행사 당일 현장 경매에서 만나요!':'구매하고 싶은 물건에 ♥를 눌러 주세요. 몇 개든 괜찮아요.';
+  $('#wNote').textContent=!ready?'불러오는 중이에요…':!me?'서버에 연결하는 중이에요. 잠시 후 다시 열어 주세요.':!isOpen()?'찜하기가 마감됐어요. 여럿이 찜한 물건은 행사 당일 경매 또는 게임으로 만나요!':'구매하고 싶은 물건에 ♥를 눌러 주세요. 몇 개든 괜찮아요.';
   const t=counts(),list=ranked(),top=Math.max(1,...list.map(i=>t[i.id]||0)),locked=!isOpen()||!me;
   // live ranking
   const rk=list.filter(i=>t[i.id]).slice(0,5);
-  $('#liveTag').textContent=isOpen()?'LIVE':'확정';$('#rankTitle').textContent=isOpen()?'실시간 인기 순위':'현장 경매 TOP 5';$('#rankSub').textContent=isOpen()?'찜이 많은 순서예요. TOP 5는 현장 경매에 올라요':'행사 당일 현장에서 경매를 진행해요';$('#rank').hidden=!ready||!rk.length;$('#allTitle').hidden=!ready||!list.length;
+  $('#liveTag').textContent=isOpen()?'LIVE':'확정';$('#rankTitle').textContent=isOpen()?'실시간 인기 순위':'찜 마감 · 인기 TOP 5';$('#rankSub').textContent=isOpen()?'찜이 많은 순서예요. 여럿이 찜한 물건은 현장에서 경매·게임으로!':'찜한 사람이 여럿이면 현장에서 경매 또는 게임! 이기면 판매자가 정한 원가에 가져가요';$('#rank').hidden=!ready||!rk.length;$('#allTitle').hidden=!ready||!list.length;
   const rb=fx.snap('#rlist [data-key]');
   $('#rlist').innerHTML=rk.map((it,i)=>`<li class="${i===0?'r1':''}" data-key="${esc(it.id)}" data-n="${t[it.id]}" data-open="${esc(it.id)}"><span class="no">${i+1}</span>${thumb(it)}<span class="rt"><strong>${esc(it.name)}</strong><span>판매 ${sellerTag(it,'span')}</span></span><span class="hc">♥ ${t[it.id]}</span><span class="bar"><i style="width:${Math.round(t[it.id]/top*100)}%"></i></span></li>`).join('');
   fx.after('#rlist [data-key]',rb,'.hc');
@@ -919,8 +919,8 @@ function renderAdmin(){
   $('#ilist').innerHTML=items.map(i=>`<div><span>${esc(i.name)} · ${esc(priceTxt(i.price))} · ${sellerTag(i,'span')}</span><button type="button" class="btn ghost" data-del="${esc(i.id)}">${delArm===i.id?'정말 내리기':'내리기'}</button></div>`).join('')||'<p class="small">아직 상품이 없어요.</p>';
   const ph=cfg.phase,t=counts(),people=Object.values(all()).filter(v=>Object.keys(v?.likes||{}).length).length;
   let h=`<h3>진행 단계</h3><p class="small">찜한 사람 ${people}명 · 상품 ${items.length}개 · 찜 ${Object.values(t).reduce((a,b)=>a+b,0)}개</p>`;
-  if(ph!=='closed')h+=`<button class="btn" data-a="close">찜하기 마감</button><p class="small">마감하면 찜과 상품 등록이 멈추고, 그때 순위로 현장 경매 TOP 5가 확정돼요.</p>`;
-  else h+=`<p class="small">찜하기가 마감됐어요. 위 “현장 경매 TOP 5”가 확정 목록이에요.</p><div class="btns"><button class="btn ghost" data-a="reopen">찜하기 다시 열기</button></div>`;
+  if(ph!=='closed')h+=`<button class="btn" data-a="close">찜하기 마감</button><p class="small">마감하면 찜과 상품 등록이 멈추고, 그때 찜 수와 순위가 확정돼요.</p>`;
+  else h+=`<p class="small">찜하기가 마감됐어요. 위 순위와 상품별 찜한 사람이 확정 목록이에요.</p><div class="btns"><button class="btn ghost" data-a="reopen">찜하기 다시 열기</button></div>`;
   $('#phaseBox').innerHTML=h;
 }
 $('#ilist').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
