@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>플코 포토부스</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="plco-ver" content="mxphoto1">
+<script>
+(function(){const V='mxphoto1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+  const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
+  const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
+  location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
+</script>
+<style>[hidden]:not([hidden=until-found i]){display:none!important}html,body{margin:0;background:#22101a;color:#fff4ea}img{max-width:100%}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+</head><body>
+<style>
+*{box-sizing:border-box}
+.bp{min-height:100vh;min-height:100dvh;position:relative;overflow:hidden;background:radial-gradient(120% 70% at 50% 0,#4a1626 0,#260c17 60%,#13060c 100%);color:#fff4ea;font-family:"Noto Sans KR",sans-serif;padding:0 18px max(40px,env(safe-area-inset-bottom,0px))}
+.bp .snow{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.7) 0 1.4px,transparent 2px),radial-gradient(circle,rgba(255,240,210,.4) 0 1px,transparent 1.5px);background-size:130px 150px,74px 96px;background-position:10px 0,40px 30px;animation:bpSnow 16s linear infinite;opacity:.5}
+@keyframes bpSnow{to{background-position:30px 600px,20px 384px}}
+.bp .in{position:relative;max-width:720px;margin:0 auto}
+.bp .pagenav{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;padding-top:max(14px,env(safe-area-inset-top,0px));font:400 14px "Jua",sans-serif}
+.bp .pagenav a{color:#d9b9c6;text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,205,74,.3)}
+.bp .pagenav a[aria-current]{color:#2a1418;background:#ffcd4a;border-color:#ffcd4a}
+.bp .hd{text-align:center;padding:26px 0 20px}
+.bp .pill{display:inline-block;padding:6px 13px 5px;border-radius:999px;background:#2f7a4c;color:#fff;font:400 12.5px/1 "Jua",sans-serif;letter-spacing:.06em}
+.bp h1{margin:14px 0 8px;font:400 34px/1.25 "Jua",sans-serif;color:#fff4ea}
+.bp h1 em{font-style:normal;color:#ffcd4a}
+.bp .sub{margin:0;font-size:15px;line-height:1.6;color:#d9b9c6;word-break:keep-all}
+.bp .sub b{color:#fff4ea;font-weight:500}
+.bp h2{margin:0 0 12px;font:400 24px/1.3 "Jua",sans-serif;color:#fff4ea;text-align:center}
+.bp h2 small{display:block;margin-top:4px;font:400 13.5px/1.5 "Noto Sans KR",sans-serif;color:#d9b9c6}
+
+/* steps */
+.pb-card{background:#fff7ec;color:#2a1418;border-radius:22px;padding:18px;box-shadow:0 0 0 3px #c99a3a,0 18px 40px rgba(0,0,0,.45);max-width:480px;margin:0 auto}
+.pb-steps{display:flex;justify-content:center;gap:6px;margin:0 0 14px;padding:0;list-style:none;font:400 13px "Jua",sans-serif;color:#a08088}
+.pb-steps li{padding:5px 11px 4px;border-radius:999px;background:#f1e3d3}
+.pb-steps li[aria-current]{background:#c0283a;color:#fff}
+.vf{position:relative;aspect-ratio:27/17;border-radius:14px;overflow:hidden;background:#1d0d12;display:grid;place-items:center}
+.vf video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vf video.mir{transform:scaleX(-1)}
+.vf .msg{position:relative;z-index:1;margin:0;padding:0 18px;text-align:center;color:#f3dfe6;font-size:14.5px;line-height:1.6;word-break:keep-all}
+.vf .cd{position:absolute;inset:0;z-index:2;display:grid;place-items:center;font:400 120px/1 "Jua",sans-serif;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.5);pointer-events:none}
+.vf .cd span{animation:pbPop .9s ease-out both}
+@keyframes pbPop{0%{transform:scale(1.6);opacity:0}25%{opacity:1}100%{transform:scale(.8);opacity:.85}}
+.vf .flash{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none}
+.vf .flash.on{animation:pbFlash .45s ease-out}
+@keyframes pbFlash{0%{opacity:.95}100%{opacity:0}}
+.vf .shotno{position:absolute;left:10px;top:10px;z-index:2;padding:4px 10px 3px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font:400 13px "Jua",sans-serif}
+.vf .flip{position:absolute;right:10px;top:10px;z-index:2;width:40px;height:40px;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:19px;cursor:pointer}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 0}
+.thumbs button{position:relative;aspect-ratio:27/17;padding:0;border:2px dashed #d8c3b0;border-radius:10px;background:#f6ecdf center/cover no-repeat;cursor:pointer;font:400 15px "Jua",sans-serif;color:#b09aa0}
+.thumbs button.has{border:2px solid #c99a3a;color:transparent}
+.thumbs button.has::after{content:"↻";position:absolute;right:3px;bottom:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font:700 13px/20px sans-serif}
+.thumbs button:disabled{cursor:default}
+.hint{margin:10px 0 0;font-size:13px;line-height:1.55;color:#7d6168;text-align:center;word-break:keep-all}
+.btns{display:grid;gap:8px;margin-top:14px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px 16px;font:400 18px "Jua",sans-serif;cursor:pointer;text-align:center;text-decoration:none}
+.btn.p{color:#fff;background:linear-gradient(180deg,#e0413f,#b8202f);box-shadow:0 4px 0 #7e1220}
+.btn.g{color:#fff;background:#2f7a4c;box-shadow:0 4px 0 #1c4d2f}
+.btn.s{color:#7e1220;background:#fff;border:2px solid #e3c9b4}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.thumbs button:focus-visible,.chip:focus-visible{outline:3px solid #ffcd4a;outline-offset:3px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* decorate */
+.deco{display:grid;gap:16px}
+.strip-wrap{display:flex;justify-content:center}
+.strip-wrap canvas{width:min(220px,58vw);height:auto;border-radius:6px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.chips{display:flex;justify-content:center;gap:10px}
+.chip{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #d8c3b0;cursor:pointer}
+.chip[aria-pressed="true"]{box-shadow:0 0 0 3px #2a1418}
+.fld{display:grid;gap:5px}
+.fld label{font:400 15.5px "Jua",sans-serif;color:#2a1418}
+.fld label span{font:400 12px "Noto Sans KR",sans-serif;color:#9a7f86;margin-left:4px}
+.fld input{width:100%;border:2px solid #e3c9b4;border-radius:12px;padding:11px 12px;font:400 16px "Noto Sans KR",sans-serif;color:#2a1418;background:#fff}
+.fld input:focus{outline:none;border-color:#c0283a}
+.wallck{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.5;color:#5e4248;word-break:keep-all}
+.wallck input{margin-top:3px;width:18px;height:18px;accent-color:#c0283a;flex:none}
+.status{min-height:1.4em;margin:8px 0 0;text-align:center;font-size:14px;color:#c0283a;word-break:keep-all}
+
+/* done */
+.done-img{display:block;width:min(260px,70vw);margin:0 auto;border-radius:6px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+
+/* wall */
+.wall{margin:40px auto 0;max-width:720px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.wgrid button{display:block;padding:0;border:0;background:none;cursor:pointer;text-align:left;color:inherit}
+.wgrid img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.4);background:#3a1420;aspect-ratio:600/1880}
+.wgrid .who{display:block;margin-top:6px;font:400 14px "Jua",sans-serif;color:#ffe6a0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wempty{margin:0;text-align:center;color:#d9b9c6;font-size:14.5px;line-height:1.6}
+.lb{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(10,3,6,.86)}
+.lb .box{width:min(380px,100%);max-height:100%;overflow:auto;text-align:center}
+.lb img{display:block;width:min(300px,100%);margin:0 auto;border-radius:6px}
+.lb .txt{margin:14px 0 0;text-align:left;background:#fff7ec;color:#2a1418;border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.6;word-break:keep-all}
+.lb .txt b{font:400 14px "Jua",sans-serif;color:#c0283a}
+.lb .btns{max-width:300px;margin:12px auto 0}
+.foot{margin:34px 0 0;text-align:center;font-size:12.5px;color:#a8899a}
+@media(max-width:380px){.bp h1{font-size:29px}.pb-card{padding:14px}}
+@media(prefers-reduced-motion:reduce){.bp .snow{animation:none}.vf .cd span,.vf .flash.on{animation:none}}
+</style>
+<div class="bp">
+  <div class="snow" aria-hidden="true"></div>
+  <div class="in">
+    <nav class="pagenav" aria-label="플코마켓 페이지"><a href="../">💌 초대장</a><a href="../market/">🛍️ 플리마켓</a><a href="../booth/">🎪 미니 부스</a><a href="../map/">🗺️ 안내도</a><a href="../photo/" aria-current="page">📸 포토부스</a></nav>
+    <header class="hd">
+      <span class="pill">🎄 메리 플리스마스! · 2026</span>
+      <h1>📸 플코 <em>포토부스</em></h1>
+      <p class="sub">네 컷을 찍고 <b>올해의 플코</b>와 <b>나</b>에게<br>한마디를 남겨 보세요</p>
+    </header>
+
+    <section class="pb-card" aria-labelledby="pbT">
+      <h2 id="pbT" class="sr" hidden>포토부스</h2>
+      <ol class="pb-steps"><li data-s="1" aria-current="step">① 네 컷 찍기</li><li data-s="2">② 한마디</li><li data-s="3">③ 완성</li></ol>
+
+      <!-- step 1: shoot -->
+      <div id="s1">
+        <div class="vf" id="vf">
+          <video id="vid" class="mir" playsinline muted autoplay hidden></video>
+          <p class="msg" id="vmsg">아래 <b>카메라 켜기</b>를 누르면<br>카메라 사용을 허용할지 물어봐요</p>
+          <span class="shotno" id="shotno" hidden></span>
+          <button type="button" class="flip" id="flip" aria-label="앞·뒤 카메라 바꾸기" hidden>🔄</button>
+          <div class="cd" id="cd" aria-live="assertive"></div>
+          <div class="flash" id="flash"></div>
+        </div>
+        <div class="thumbs" id="thumbs" aria-label="찍은 사진 네 칸"></div>
+        <p class="hint" id="s1hint">3초 카운트다운 뒤 한 장씩, 모두 네 장을 찍어요.</p>
+        <div class="btns">
+          <button type="button" class="btn p" id="camOn">카메라 켜기</button>
+          <button type="button" class="btn p" id="shoot" hidden>📸 네 컷 촬영 시작</button>
+          <button type="button" class="btn g" id="toDeco" hidden>다 찍었어요, 한마디 쓰러 가기</button>
+          <label class="btn s filebtn" id="pickL">🖼️ 앨범에서 사진 고르기<input type="file" id="pick" accept="image/*" multiple></label>
+        </div>
+      </div>
+
+      <!-- step 2: decorate -->
+      <div id="s2" class="deco" hidden>
+        <div class="strip-wrap"><canvas id="strip" width="600" height="1880" aria-label="완성될 네 컷 사진 미리보기"></canvas></div>
+        <div class="chips" role="group" aria-label="프레임 색">
+          <button type="button" class="chip" data-f="red" style="background:#c0283a" aria-label="빨간 프레임" aria-pressed="true"></button>
+          <button type="button" class="chip" data-f="green" style="background:#2f7a4c" aria-label="초록 프레임" aria-pressed="false"></button>
+          <button type="button" class="chip" data-f="cream" style="background:#fff3df" aria-label="크림 프레임" aria-pressed="false"></button>
+          <button type="button" class="chip" data-f="night" style="background:#2a1418" aria-label="밤하늘 프레임" aria-pressed="false"></button>
+        </div>
+        <div class="fld"><label for="fPlco">🎄 올해의 플코에게 한마디</label><input id="fPlco" maxlength="40" placeholder="예) 올해도 고생 많았어, 내년엔 더 크게!" autocomplete="off"></div>
+        <div class="fld"><label for="fMe">⭐ 나에게 한마디</label><input id="fMe" maxlength="40" placeholder="예) 수고했다 나 자신, 내년엔 헬스 꾸준히" autocomplete="off"></div>
+        <div class="fld"><label for="fName">이름 <span>(안 써도 돼요)</span></label><input id="fName" maxlength="12" placeholder="예) 레오" autocomplete="nickname"></div>
+        <label class="wallck"><input type="checkbox" id="fWall" checked> 포토월에 올려서 다른 플코 사람들도 볼 수 있게 할래요 (사이트 주소를 아는 사람이면 누구나 볼 수 있어요)</label>
+        <div class="btns">
+          <button type="button" class="btn p" id="finish">완성하기</button>
+          <button type="button" class="btn s" id="back1">사진 다시 찍기</button>
+        </div>
+        <p class="status" id="st2" role="status"></p>
+      </div>
+
+      <!-- step 3: done -->
+      <div id="s3" hidden>
+        <img class="done-img" id="doneImg" alt="완성된 네 컷 사진">
+        <p class="hint" id="doneMsg"></p>
+        <div class="btns">
+          <button type="button" class="btn p" id="save">📥 내 폰에 저장하기</button>
+          <button type="button" class="btn s" id="again">한 번 더 찍기</button>
+        </div>
+        <p class="hint">저장이 안 되면 사진을 길게 눌러 저장해 주세요.</p>
+      </div>
+    </section>
+
+    <section class="wall" aria-labelledby="wallT">
+      <h2 id="wallT">🖼️ 플코 포토월<small>다 같이 남긴 네 컷이에요. 누르면 크게 보여요.</small></h2>
+      <div class="wgrid" id="wgrid"></div>
+      <p class="wempty" id="wempty">불러오는 중이에요…</p>
+    </section>
+    <p class="foot">사진은 이 기기에서 바로 만들어져요. 포토월에 올린 것만 저장돼요.</p>
+  </div>
+</div>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="네 컷 크게 보기">
+  <div class="box">
+    <img id="lbImg" alt="">
+    <div class="txt" id="lbTxt"></div>
+    <div class="btns">
+      <a class="btn s" id="lbSave" download>📥 저장하기</a>
+      <button type="button" class="btn s" id="lbDel" hidden>🗑️ 포토월에서 내리기</button>
+      <button type="button" class="btn p" id="lbClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const SB_URL='https://znokofaubnnguxlmfcru.supabase.co',SB_KEY='sb_publishable_OzIr_jkMjAU6JdrxjOZuPQ_U6ZfBuqZ';
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const ADMIN_KEY='plco-market-admin';
+let uid=null,adminCode=null;
+
+/* ---------- strip drawing ---------- */
+const W=600,H=1880,PW=540,PH=340,PX=30,PY=170,GAP=16;
+const FR={
+  red:{bg:'#c0283a',dot:'rgba(255,255,255,.16)',title:'#fff4ea',sub:'#ffd9a0',lab:'#ffcd4a',txt:'#fff4ea',line:'rgba(255,255,255,.25)'},
+  green:{bg:'#2f7a4c',dot:'rgba(255,255,255,.14)',title:'#fff4ea',sub:'#ffe6a0',lab:'#ffcd4a',txt:'#fff4ea',line:'rgba(255,255,255,.25)'},
+  cream:{bg:'#fff3df',dot:'rgba(192,40,58,.10)',title:'#c0283a',sub:'#2f7a4c',lab:'#c0283a',txt:'#2a1418',line:'rgba(42,20,24,.18)'},
+  night:{bg:'#2a1418',dot:'rgba(255,255,255,.18)',title:'#ffcd4a',sub:'#f3dfe6',lab:'#ffcd4a',txt:'#fff4ea',line:'rgba(255,255,255,.2)'}
+};
+let frame='red';
+const shots=[null,null,null,null]; // canvases 540x340 (already mirrored as seen)
+const leo=new Image();leo.src='../leo-sit6.webp';
+const hat=new Image();
+hat.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 150"><defs><linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef3b45"/><stop offset="1" stop-color="#a8121f"/></linearGradient><radialGradient id="f" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e6e1dc"/></radialGradient></defs><path d="M26 118C36 62 84 18 146 13c30-2 52 14 58 40-11-11-27-14-39-6 8 24 18 48 25 71Z" fill="url(#r)"/><circle cx="204" cy="58" r="15" fill="url(#f)"/><rect x="12" y="104" width="196" height="34" rx="17" fill="url(#f)"/></svg>');
+
+function wrap(ctx,text,maxW,maxLines){
+  // break between words; a word longer than the line is broken by letters
+  const out=[];let line='',cut=false;const fits=t=>ctx.measureText(t).width<=maxW;
+  for(const word of text.split(/\s+/).filter(Boolean)){
+    const t=line?line+' '+word:word;
+    if(fits(t)){line=t;continue}
+    if(line){out.push(line);line=''}
+    if(out.length===maxLines){cut=true;break}
+    let w='';for(const ch of Array.from(word)){if(!fits(w+ch)&&w){out.push(w);w='';if(out.length===maxLines){cut=true;break}}w+=ch}
+    if(cut)break;line=w}
+  if(!cut&&line){if(out.length<maxLines)out.push(line);else cut=true}
+  if(cut){let l=out[maxLines-1];while(l&&!fits(l+'…'))l=l.slice(0,-1);out[maxLines-1]=l+'…'}
+  return out;
+}
+function drawStrip(cv,o){
+  const c=cv.getContext('2d'),f=FR[o.frame]||FR.red;
+  c.fillStyle=f.bg;c.fillRect(0,0,W,H);
+  // snow dots
+  c.fillStyle=f.dot;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<120;i++){c.beginPath();c.arc(rnd()*W,rnd()*H,1.5+rnd()*3.5,0,Math.PI*2);c.fill()}
+  // header
+  c.textAlign='left';c.textBaseline='alphabetic';
+  c.fillStyle=f.title;c.font='400 58px Jua, sans-serif';c.fillText('Merry Plistmas',PX+4,96);
+  c.fillStyle=f.sub;c.font='400 25px Jua, sans-serif';c.fillText('PLCO MARKET · 2026.12.22',PX+6,138);
+  if(leo.complete&&leo.naturalWidth){const lw=104,lh=lw*leo.naturalHeight/leo.naturalWidth,lx=W-PX-lw+2,ly=PY-lh*0.70;
+    c.save();c.beginPath();c.rect(0,0,W,PY+2);c.clip();c.drawImage(leo,lx,ly,lw,lh);
+    if(hat.complete&&hat.naturalWidth){c.translate(lx+lw*.45,ly+lh*.05);c.rotate(-14*Math.PI/180);c.drawImage(hat,-lw*.36,-lw*.25,lw*.72,lw*.49)}
+    c.restore()}
+  // photos
+  for(let i=0;i<4;i++){const y=PY+i*(PH+GAP);
+    c.fillStyle='rgba(0,0,0,.25)';c.fillRect(PX,y,PW,PH);
+    if(o.shots[i])c.drawImage(o.shots[i],PX,y,PW,PH);
+    else{c.fillStyle=f.line;c.font='400 40px Jua, sans-serif';c.textAlign='center';c.fillText(String(i+1),W/2,y+PH/2+14);c.textAlign='left'}}
+  // messages
+  let y=PY+4*PH+3*GAP+56;
+  const block=(lab,txt)=>{c.fillStyle=f.lab;c.font='400 23px Jua, sans-serif';c.fillText(lab,PX+4,y);y+=38;
+    c.fillStyle=f.txt;c.font='400 30px Jua, sans-serif';const ls=wrap(c,txt||'',PW-8,2);
+    if(!ls.length){c.globalAlpha=.4;c.fillText('…',PX+4,y);c.globalAlpha=1;y+=40}else for(const l of ls){c.fillText(l,PX+4,y);y+=40}
+    y+=14};
+  block('To. 올해의 플코',o.plco);block('To. 나',o.me);
+  c.strokeStyle=f.line;c.lineWidth=2;c.beginPath();c.moveTo(PX,H-58);c.lineTo(W-PX,H-58);c.stroke();
+  c.fillStyle=f.sub;c.font='400 24px Jua, sans-serif';c.textAlign='right';c.fillText((o.name?'From. '+o.name+'  ·  ':'')+'🎄 PLCO',W-PX-4,H-22);c.textAlign='left';
+}
+
+/* ---------- step switching ---------- */
+function step(n){['s1','s2','s3'].forEach((id,i)=>$(id).hidden=i+1!==n);
+  document.querySelectorAll('.pb-steps li').forEach(li=>li.toggleAttribute('aria-current',+li.dataset.s===n));
+  if(n!==1)stopCam();
+  $('pbT').scrollIntoView?.({block:'nearest'});
+}
+
+/* ---------- camera ---------- */
+let stream=null,facing='user',busy=false;
+const vid=$('vid');
+async function startCam(){
+  if(!navigator.mediaDevices?.getUserMedia){camFail('이 브라우저에서는 카메라를 쓸 수 없어요.<br>사파리·크롬으로 열거나 <b>앨범에서 사진 고르기</b>를 써 주세요.');return}
+  $('vmsg').innerHTML='카메라를 켜는 중이에요…';
+  try{
+    stopCam();
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:960}},audio:false});
+    vid.srcObject=stream;vid.hidden=false;vid.classList.toggle('mir',facing==='user');await vid.play().catch(()=>{});
+    $('vmsg').hidden=true;$('camOn').hidden=true;$('flip').hidden=false;refresh();
+  }catch(e){camFail('카메라를 켜지 못했어요. 브라우저 설정에서 카메라를 허용하거나<br><b>앨범에서 사진 고르기</b>를 써 주세요.')}
+}
+function camFail(h){$('vmsg').hidden=false;$('vmsg').innerHTML=h;vid.hidden=true;$('camOn').hidden=false;$('camOn').textContent='카메라 다시 켜기';refresh()}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.hidden=true}
+function grab(src,sw,sh,mirror){
+  const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const c=cv.getContext('2d');
+  const r=PW/PH;let w=sw,h=sw/r;if(h>sh){h=sh;w=sh*r}const x=(sw-w)/2,y=(sh-h)/2;
+  if(mirror){c.translate(PW,0);c.scale(-1,1)}
+  c.drawImage(src,x,y,w,h,0,0,PW,PH);return cv;
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function shootOne(i){
+  $('shotno').hidden=false;$('shotno').textContent=(i+1)+' / 4';
+  for(const n of [3,2,1]){$('cd').innerHTML='<span>'+n+'</span>';await wait(900)}
+  $('cd').innerHTML='';
+  if(!stream||!vid.videoWidth)throw new Error('cam');
+  shots[i]=grab(vid,vid.videoWidth,vid.videoHeight,facing==='user');
+  const fl=$('flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');
+  refresh();await wait(500);
+}
+async function shootAll(only){
+  if(busy)return;busy=true;refresh();
+  try{const list=only!=null?[only]:[0,1,2,3].filter(i=>!shots[i]);for(const i of (list.length?list:[0,1,2,3]))await shootOne(i)}
+  catch(e){camFail('카메라가 꺼졌어요. 다시 켜 주세요.')}
+  busy=false;$('shotno').hidden=true;refresh();
+}
+function refresh(){
+  const n=shots.filter(Boolean).length,live=!!stream;
+  $('shoot').hidden=!live||n===4;$('shoot').disabled=busy;
+  $('shoot').textContent=n?'📸 남은 '+(4-n)+'컷 이어서 찍기':'📸 네 컷 촬영 시작';
+  $('toDeco').hidden=n!==4;$('toDeco').disabled=busy;$('flip').disabled=busy;$('pickL').hidden=busy;
+  $('s1hint').textContent=n===4?'칸을 누르면 그 컷만 다시 찍을 수 있어요.':'3초 카운트다운 뒤 한 장씩, 모두 네 장을 찍어요.';
+  const tb=$('thumbs');tb.innerHTML='';
+  shots.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1);
+    b.setAttribute('aria-label',s?(i+1)+'번째 컷 다시 찍기':(i+1)+'번째 컷 (아직 안 찍음)');
+    if(s){b.className='has';b.style.backgroundImage='url('+s.toDataURL('image/jpeg',.7)+')'}
+    b.disabled=busy||!s||!live;b.onclick=()=>shootAll(i);tb.appendChild(b)});
+}
+$('camOn').onclick=startCam;
+$('shoot').onclick=()=>shootAll();
+$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';startCam()};
+$('pick').onchange=async e=>{
+  const files=[...e.target.files].slice(0,4);e.target.value='';if(!files.length)return;
+  const empty=[0,1,2,3].filter(i=>!shots[i]),targets=empty.length>=files.length?empty:[0,1,2,3];
+  for(const [k,f] of files.entries()){const slot=targets[k];
+    try{const bm=await createImageBitmap(f);shots[slot]=grab(bm,bm.width,bm.height,false)}catch(err){
+      const img=new Image();img.src=URL.createObjectURL(f);await img.decode().catch(()=>{});if(img.naturalWidth)shots[slot]=grab(img,img.naturalWidth,img.naturalHeight,false)}
+  }
+  refresh();if(shots.every(Boolean))$('toDeco').focus?.();
+};
+$('toDeco').onclick=()=>{step(2);redraw()};
+$('back1').onclick=()=>{step(1);startCam()};
+$('again').onclick=()=>{shots.fill(null);$('fPlco').value='';$('fMe').value='';step(1);refresh();startCam()};
+
+/* ---------- decorate ---------- */
+const vals=()=>({frame,shots,plco:$('fPlco').value.trim(),me:$('fMe').value.trim(),name:$('fName').value.trim()});
+let raf=0;function redraw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>drawStrip($('strip'),vals()))}
+['fPlco','fMe','fName'].forEach(id=>$(id).addEventListener('input',redraw));
+$('fName').value=LS.get('plco-booth-name')||'';
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{frame=b.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));redraw()});
+leo.onload=hat.onload=redraw;
+document.fonts?.load('400 30px Jua').then(redraw).catch(()=>{});
+
+let lastBlob=null,lastUrl='';
+$('finish').onclick=async()=>{
+  const v=vals();if(!v.plco&&!v.me){$('st2').textContent='한마디를 하나 이상 적어 주세요 🙂';$('fPlco').focus();return}
+  $('finish').disabled=true;$('st2').textContent='';
+  await document.fonts?.load('400 30px Jua').catch(()=>{});
+  drawStrip($('strip'),v);LS.set('plco-booth-name',v.name);
+  lastBlob=await new Promise(r=>$('strip').toBlob(r,'image/jpeg',.9));
+  if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(lastBlob);
+  $('doneImg').src=lastUrl;
+  let msg='완성! 🎉 저장해서 간직해 보세요.';
+  if($('fWall').checked){$('finish').textContent='포토월에 올리는 중…';
+    try{await post(v,lastBlob);msg='포토월에 올렸어요! 🎉 아래에서 확인해 보세요.'}
+    catch(e){msg='포토월에는 올리지 못했어요('+(e.userMsg||'잠시 뒤 다시 시도')+'). 사진은 저장할 수 있어요.'}}
+  $('doneMsg').textContent=msg;$('finish').disabled=false;$('finish').textContent='완성하기';step(3);
+};
+$('save').onclick=()=>saveBlob(lastBlob);
+async function saveBlob(blob){
+  if(!blob)return;const name='plco-4cut-'+Date.now()+'.jpg';
+  try{const file=new File([blob],name,{type:'image/jpeg'});
+    if(navigator.canShare?.({files:[file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[file],title:'플코 네 컷'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+/* ---------- supabase ---------- */
+const errMsg=e=>{const c=e&&(e.code||'');if(c==='42P01'||c==='PGRST205'||/booth_posts/.test(e&&e.message||''))return'포토월 준비 중';return'잠시 뒤 다시 시도'};
+const ready=(async()=>{
+  if(!sb)throw new Error('no sb');
+  let s=(await sb.auth.getSession()).data.session;
+  if(!s){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;s=r.data.session}
+  uid=s.user.id;
+  const code=LS.get(ADMIN_KEY);if(code){const r=await sb.rpc('admin_check',{p_code:code});if(!r.error&&r.data===true)adminCode=code}
+})();
+async function post(v,blob){
+  try{await ready}catch(e){const x=new Error('login');x.userMsg='연결이 안 돼요';throw x}
+  const path=uid+'/booth-'+Date.now()+'.jpg';
+  const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+  if(up.error){const x=new Error('up');x.userMsg='사진 올리기 실패';throw x}
+  const r=await sb.from('booth_posts').insert({author:v.name,to_plco:v.plco,to_me:v.me,image_path:path});
+  if(r.error){sb.storage.from('photos').remove([path]).catch(()=>{});const x=new Error('ins');x.userMsg=errMsg(r.error);throw x}
+  loadWall();
+}
+const pub=p=>sb.storage.from('photos').getPublicUrl(p).data.publicUrl;
+let posts=[];
+async function loadWall(){
+  try{await ready}catch(e){$('wempty').textContent='포토월을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.';return}
+  const r=await sb.from('booth_posts').select('*').order('created_at',{ascending:false}).limit(300);
+  if(r.error){$('wempty').hidden=false;$('wempty').textContent=errMsg(r.error)==='포토월 준비 중'?'포토월을 준비하고 있어요. 곧 열려요!':'포토월을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.';return}
+  posts=r.data||[];const g=$('wgrid');g.innerHTML='';
+  $('wempty').hidden=!!posts.length;$('wempty').textContent='아직 올라온 네 컷이 없어요. 첫 번째 주인공이 되어 보세요!';
+  posts.forEach((p,i)=>{const b=document.createElement('button');b.type='button';
+    const im=document.createElement('img');im.loading='lazy';im.decoding='async';im.width=600;im.height=1880;im.src=pub(p.image_path);im.alt=(p.author||'익명')+'의 네 컷';
+    const w=document.createElement('span');w.className='who';w.textContent=p.author||'익명의 플코인';
+    b.append(im,w);b.onclick=()=>openLb(i);g.appendChild(b)});
+}
+let cur=null;
+function openLb(i){const p=posts[i];if(!p)return;cur=p;
+  $('lbImg').src=pub(p.image_path);$('lbImg').alt=(p.author||'익명')+'의 네 컷';
+  const t=$('lbTxt');t.innerHTML='';
+  const add=(lab,txt)=>{if(!txt)return;const d=document.createElement('div');const b=document.createElement('b');b.textContent=lab+' ';d.append(b,document.createTextNode(txt));t.appendChild(d)};
+  add('🎄 To. 올해의 플코',p.to_plco);add('⭐ To. 나',p.to_me);add('✍️ From.',p.author||'익명의 플코인');
+  $('lbSave').href=pub(p.image_path)+'?download=plco-4cut.jpg';
+  $('lbDel').hidden=!(p.owner===uid||adminCode);
+  $('lb').hidden=false;$('lbClose').focus();
+}
+$('lbClose').onclick=()=>{$('lb').hidden=true};
+$('lb').onclick=e=>{if(e.target===$('lb'))$('lb').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').hidden=true});
+$('lbDel').onclick=async()=>{if(!cur||!confirm('이 네 컷을 포토월에서 내릴까요?'))return;
+  let r;if(cur.owner===uid){r=await sb.from('booth_posts').delete().eq('id',cur.id);if(!r.error)sb.storage.from('photos').remove([cur.image_path]).catch(()=>{})}
+  else r=await sb.rpc('admin_delete_booth',{p_code:adminCode,p_id:cur.id});
+  if(r.error){alert('내리지 못했어요. 잠시 뒤 다시 시도해 주세요.');return}
+  $('lb').hidden=true;loadWall()};
+
+ready.then(()=>{sb.channel('booth').on('postgres_changes',{event:'*',schema:'public',table:'booth_posts'},()=>loadWall()).subscribe()}).catch(()=>{});
+setInterval(()=>{if(!document.hidden)loadWall()},30000);
+loadWall();refresh();
+})();
+</script>
+<script src="../snow.js?v=mxsnow2"></script>
+</body></html>
