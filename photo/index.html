@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코네컷</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxlogo2">
+<meta name="plco-ver" content="mxleo1">
 <script>
-(function(){const V='mxlogo2';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxleo1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -80,6 +80,8 @@
 .fxbtn[aria-pressed="true"]{border-color:#c0283a;background:#fde3e0;color:#c0283a}
 .fxbtn:focus-visible{outline:3px solid #ffcd4a;outline-offset:3px}
 .vf video{filter:brightness(1.07) saturate(1.06)}
+.vf .leoov{position:absolute;bottom:0;z-index:1;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.leotg{margin:0 auto 12px}
 .fld{display:grid;gap:5px}
 .fld label{font:400 15.5px "Jua",sans-serif;color:#2a1418}
 .fld label span{font:400 12px "Noto Sans KR",sans-serif;color:#9a7f86;margin-left:4px}
@@ -153,7 +155,9 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 
       <!-- step 1: shoot -->
       <div id="s1">
+        <button type="button" class="fxbtn leotg" data-leo aria-pressed="true">🐶 레오랑 같이 찍기 켜짐</button>
         <div class="vf" id="vf">
+          <img class="leoov" id="leoOv" alt="" hidden>
           <video id="vid" class="mir" playsinline muted autoplay hidden></video>
           <p class="msg" id="vmsg">아래 <b>카메라 켜기</b>를 누르면<br>카메라 사용을 허용할지 물어봐요</p>
           <span class="shotno" id="shotno" hidden></span>
@@ -163,6 +167,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
         </div>
         <div class="thumbs" id="thumbs" aria-label="찍은 사진 네 칸"></div>
         <p class="hint" id="s1hint">7초 카운트다운 뒤 한 장씩, 모두 네 장을 찍어요. 화면을 누르면 바로 찍혀요.</p>
+        <p class="hint" id="leoHint">레오가 칸마다 다른 포즈로 나와요. 레오 반대쪽에 서 보세요!</p>
         <div class="btns">
           <button type="button" class="btn p" id="camOn">카메라 켜기</button>
           <button type="button" class="btn g" id="now" hidden>📸 지금 찍기</button>
@@ -182,6 +187,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
           <button type="button" class="chip" data-f="night" style="background:#2a1418" aria-label="밤하늘 프레임" aria-pressed="false"></button>
         </div>
         <button type="button" class="fxbtn" id="fx" aria-pressed="true">✨ 자연스러운 보정 켜짐</button>
+        <button type="button" class="fxbtn" data-leo aria-pressed="true" style="margin-top:8px">🐶 레오랑 같이 찍기 켜짐</button>
         <div class="fld"><label for="fPlco">🎄 올해의 플코에게 한마디</label><input id="fPlco" maxlength="40" placeholder="예) 올해도 고생 많았어, 내년엔 더 크게!" autocomplete="off"></div>
         <div class="fld"><label for="fMe">⭐ 나에게 한마디</label><input id="fMe" maxlength="40" placeholder="예) 수고했다 나 자신, 내년엔 헬스 꾸준히" autocomplete="off"></div>
         <div class="fld"><label for="fName">이름 <span>(안 써도 돼요)</span></label><input id="fName" maxlength="20" placeholder="예) 레오, 코코" autocomplete="nickname"></div>
@@ -263,6 +269,20 @@ function enhance(src){
   c.save();c.globalAlpha=.2;c.imageSmoothingQuality='high';c.drawImage(sm,0,0,w,h);c.restore();
   fxCache.set(src,cv);return cv;
 }
+let withLeo=true;
+const POSES=[{src:'leo-p1.webp',side:'r',h:.8,m:.05},{src:'leo-p2.webp',side:'l',h:.84,m:0},{src:'leo-p3.webp',side:'r',h:.72,m:.04},{src:'../leo-sit6.webp',side:'l',h:.86,m:.03}];
+POSES.forEach(q=>{q.img=new Image();q.img.onload=()=>{redraw();showLeo()};q.img.src=q.src});
+function poseBox(q,cw,ch){const h=ch*q.h,w=h*q.img.naturalWidth/q.img.naturalHeight,x=q.side==='r'?cw-w-cw*q.m:cw*q.m;return{x,y:ch-h,w,h}}
+let ovIdx=-1;
+function showLeo(i){
+  if(i==null){const e=shots.findIndex(x=>!x);i=e<0?0:e}
+  const o=$('leoOv'),q=POSES[i];ovIdx=i;
+  if(!withLeo||!stream||!q.img.naturalWidth){o.hidden=true;return}
+  const b=poseBox(q,100,100);
+  if(o.getAttribute('src')!==q.src)o.src=q.src;
+  o.style.height=b.h+'%';o.style.left=q.side==='l'?b.x+'%':'auto';o.style.right=q.side==='r'?(q.m*100)+'%':'auto';o.hidden=false;
+}
+function setLeo(on){withLeo=on;$('leoHint').hidden=!on;document.querySelectorAll('[data-leo]').forEach(b=>{b.setAttribute('aria-pressed',String(on));b.textContent=on?'🐶 레오랑 같이 찍기 켜짐':'레오 없이 우리끼리'});showLeo(ovIdx<0?null:ovIdx);redraw()}
 const shots=[null,null,null,null]; // canvases 540x340 (already mirrored as seen)
 const leo=new Image();leo.src='../leo-sit6.webp';
 const hat=new Image();
@@ -300,6 +320,7 @@ function drawStrip(cv,o){
   for(let i=0;i<4;i++){const y=PY+i*(PH+GAP);
     c.fillStyle='rgba(0,0,0,.25)';c.fillRect(PX,y,PW,PH);
     if(o.shots[i])c.drawImage(o.fx?enhance(o.shots[i]):o.shots[i],PX,y,PW,PH);
+    if(o.leo&&POSES[i].img.naturalWidth){const b=poseBox(POSES[i],PW,PH);c.save();c.beginPath();c.rect(PX,y,PW,PH);c.clip();c.shadowColor='rgba(0,0,0,.3)';c.shadowBlur=10;c.shadowOffsetY=3;c.drawImage(POSES[i].img,PX+b.x,y+b.y,b.w,b.h);c.restore()}
     else{c.fillStyle=f.line;c.font='400 40px Jua, sans-serif';c.textAlign='center';c.fillText(String(i+1),W/2,y+PH/2+14);c.textAlign='left'}}
   // messages
   let y=PY+4*PH+3*GAP+56;
@@ -330,11 +351,11 @@ async function startCam(){
     stopCam();
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:960}},audio:false});
     vid.srcObject=stream;vid.hidden=false;vid.classList.toggle('mir',facing==='user');await vid.play().catch(()=>{});
-    $('vmsg').hidden=true;$('camOn').hidden=true;$('flip').hidden=false;refresh();
+    $('vmsg').hidden=true;$('camOn').hidden=true;$('flip').hidden=false;refresh();showLeo();
   }catch(e){camFail('카메라를 켜지 못했어요. 브라우저 설정에서 카메라를 허용하거나<br><b>앨범에서 사진 고르기</b>를 써 주세요.')}
 }
 function camFail(h){$('vmsg').hidden=false;$('vmsg').innerHTML=h;vid.hidden=true;$('camOn').hidden=false;$('camOn').textContent='카메라 다시 켜기';refresh()}
-function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.hidden=true}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.hidden=true;$('leoOv').hidden=true}
 function grab(src,sw,sh,mirror){
   const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const c=cv.getContext('2d');
   const r=PW/PH;let w=sw,h=sw/r;if(h>sh){h=sh;w=sh*r}const x=(sw-w)/2,y=(sh-h)/2;
@@ -344,7 +365,7 @@ function grab(src,sw,sh,mirror){
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let nowShot=null;
 async function shootOne(i){
-  $('shotno').hidden=false;$('shotno').textContent=(i+1)+' / 4';
+  $('shotno').hidden=false;$('shotno').textContent=(i+1)+' / 4';showLeo(i);
   let go;const skip=new Promise(r=>go=r);nowShot=go;$('now').hidden=false;
   for(let n=7;n>=1;n--){$('cd').innerHTML='<span>'+n+'</span>';if(await Promise.race([wait(1000).then(()=>0),skip.then(()=>1)]))break}
   nowShot=null;$('now').hidden=true;$('cd').innerHTML='';
@@ -357,7 +378,7 @@ async function shootAll(only){
   if(busy)return;busy=true;refresh();
   try{const list=only!=null?[only]:[0,1,2,3].filter(i=>!shots[i]);for(const i of (list.length?list:[0,1,2,3]))await shootOne(i)}
   catch(e){camFail('카메라가 꺼졌어요. 다시 켜 주세요.')}
-  busy=false;$('shotno').hidden=true;refresh();
+  busy=false;$('shotno').hidden=true;refresh();showLeo();
 }
 function refresh(){
   const n=shots.filter(Boolean).length,live=!!stream;
@@ -372,6 +393,7 @@ function refresh(){
     b.disabled=busy||!s||!live;b.onclick=()=>shootAll(i);tb.appendChild(b)});
 }
 $('camOn').onclick=startCam;
+document.querySelectorAll('[data-leo]').forEach(b=>b.onclick=()=>setLeo(!withLeo));
 $('shoot').onclick=()=>shootAll();
 $('now').onclick=()=>nowShot&&nowShot();
 $('vf').addEventListener('click',e=>{if(nowShot&&!e.target.closest('.flip'))nowShot()});
@@ -390,7 +412,7 @@ $('back1').onclick=()=>{step(1);startCam()};
 $('again').onclick=()=>{$('qrBox').hidden=true;shots.fill(null);$('fPlco').value='';$('fMe').value='';$('fName').value='';$('fWall').checked=true;step(1);refresh();startCam()};
 
 /* ---------- decorate ---------- */
-const vals=()=>({frame,shots,fx,plco:$('fPlco').value.trim(),me:$('fMe').value.trim(),name:$('fName').value.trim()});
+const vals=()=>({frame,shots,fx,leo:withLeo,plco:$('fPlco').value.trim(),me:$('fMe').value.trim(),name:$('fName').value.trim()});
 let raf=0;function redraw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>drawStrip($('strip'),vals()))}
 ['fPlco','fMe','fName'].forEach(id=>$(id).addEventListener('input',redraw));
 $('fx').onclick=()=>{fx=!fx;$('fx').setAttribute('aria-pressed',String(fx));$('fx').textContent=fx?'✨ 자연스러운 보정 켜짐':'보정 꺼짐 (원본 그대로)';redraw()};
