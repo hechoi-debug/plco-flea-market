@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코네컷</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxcd7">
+<meta name="plco-ver" content="mxrev1">
 <script>
-(function(){const V='mxcd7';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxrev1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -258,7 +258,7 @@ function enhance(src){
 const shots=[null,null,null,null]; // canvases 540x340 (already mirrored as seen)
 const leo=new Image();leo.src='../leo-sit6.webp';
 const hat=new Image();
-hat.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 150"><defs><linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef3b45"/><stop offset="1" stop-color="#a8121f"/></linearGradient><radialGradient id="f" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e6e1dc"/></radialGradient></defs><path d="M26 118C36 62 84 18 146 13c30-2 52 14 58 40-11-11-27-14-39-6 8 24 18 48 25 71Z" fill="url(#r)"/><circle cx="204" cy="58" r="15" fill="url(#f)"/><rect x="12" y="104" width="196" height="34" rx="17" fill="url(#f)"/></svg>');
+hat.src='hat.png';
 
 function wrap(ctx,text,maxW,maxLines){
   // break between words; a word longer than the line is broken by letters
@@ -309,7 +309,7 @@ function drawStrip(cv,o){
 function step(n){['s1','s2','s3'].forEach((id,i)=>$(id).hidden=i+1!==n);
   document.querySelectorAll('.pb-steps li').forEach(li=>li.toggleAttribute('aria-current',+li.dataset.s===n));
   if(n!==1)stopCam();
-  $('pbT').scrollIntoView?.({block:'nearest'});
+  const card=document.querySelector('.pb-card');if(card&&card.getBoundingClientRect().top<0)card.scrollIntoView({block:'start',behavior:'smooth'});
 }
 
 /* ---------- camera ---------- */
@@ -379,13 +379,12 @@ $('pick').onchange=async e=>{
 };
 $('toDeco').onclick=()=>{step(2);redraw()};
 $('back1').onclick=()=>{step(1);startCam()};
-$('again').onclick=()=>{shots.fill(null);$('fPlco').value='';$('fMe').value='';step(1);refresh();startCam()};
+$('again').onclick=()=>{shots.fill(null);$('fPlco').value='';$('fMe').value='';$('fName').value='';$('fWall').checked=true;step(1);refresh();startCam()};
 
 /* ---------- decorate ---------- */
 const vals=()=>({frame,shots,fx,plco:$('fPlco').value.trim(),me:$('fMe').value.trim(),name:$('fName').value.trim()});
 let raf=0;function redraw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>drawStrip($('strip'),vals()))}
 ['fPlco','fMe','fName'].forEach(id=>$(id).addEventListener('input',redraw));
-$('fName').value=LS.get('plco-booth-name')||'';
 $('fx').onclick=()=>{fx=!fx;$('fx').setAttribute('aria-pressed',String(fx));$('fx').textContent=fx?'✨ 자연스러운 보정 켜짐':'보정 꺼짐 (원본 그대로)';redraw()};
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{frame=b.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));redraw()});
 leo.onload=hat.onload=redraw;
@@ -396,8 +395,9 @@ $('finish').onclick=async()=>{
   const v=vals();if(!v.plco&&!v.me){$('st2').textContent='한마디를 하나 이상 적어 주세요 🙂';$('fPlco').focus();return}
   $('finish').disabled=true;$('st2').textContent='';
   await document.fonts?.load('400 30px Jua').catch(()=>{});
-  drawStrip($('strip'),v);LS.set('plco-booth-name',v.name);
-  lastBlob=await new Promise(r=>$('strip').toBlob(r,'image/jpeg',.9));
+  drawStrip($('strip'),v);
+  try{lastBlob=await new Promise((r,j)=>$('strip').toBlob(b=>b?r(b):j(new Error('blob')),'image/jpeg',.9))}
+  catch(e){$('st2').textContent='사진을 만들지 못했어요. 새로고침한 뒤 다시 해 주세요.';$('finish').disabled=false;return}
   if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(lastBlob);
   $('doneImg').src=lastUrl;
   let msg='완성! 🎉 저장해서 간직해 보세요.';
@@ -433,12 +433,13 @@ async function post(v,blob){
   loadWall();
 }
 const pub=p=>sb.storage.from('photos').getPublicUrl(p).data.publicUrl;
-let posts=[];
+let posts=[],wallSig=null;
 async function loadWall(){
   try{await ready}catch(e){$('wempty').textContent='포토월을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.';return}
   const r=await sb.from('booth_posts').select('*').order('created_at',{ascending:false}).limit(300);
   if(r.error){$('wempty').hidden=false;$('wempty').textContent=errMsg(r.error)==='포토월 준비 중'?'포토월을 준비하고 있어요. 곧 열려요!':'포토월을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.';return}
-  posts=r.data||[];const g=$('wgrid');g.innerHTML='';
+  const next=r.data||[],sig=next.map(p=>p.id+p.image_path).join('|');if(sig===wallSig&&$('wgrid').childElementCount===next.length)return;wallSig=sig;
+  posts=next;const g=$('wgrid');g.innerHTML='';
   $('wempty').hidden=!!posts.length;$('wempty').textContent='아직 올라온 네 컷이 없어요. 첫 번째 주인공이 되어 보세요!';
   posts.forEach((p,i)=>{const b=document.createElement('button');b.type='button';
     const im=document.createElement('img');im.loading='lazy';im.decoding='async';im.width=600;im.height=1880;im.src=pub(p.image_path);im.alt=(p.author||'익명')+'의 네 컷';
