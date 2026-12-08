@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코네컷</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxname20">
+<meta name="plco-ver" content="mxfx1">
 <script>
-(function(){const V='mxname20';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxfx1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -75,6 +75,10 @@
 .chips{display:flex;justify-content:center;gap:10px}
 .chip{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #d8c3b0;cursor:pointer}
 .chip[aria-pressed="true"]{box-shadow:0 0 0 3px #2a1418}
+.fxbtn{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto;border:2px solid #e3c9b4;border-radius:999px;padding:8px 16px 7px;background:#fff;color:#7d6168;font:400 15px "Jua",sans-serif;cursor:pointer}
+.fxbtn[aria-pressed="true"]{border-color:#c0283a;background:#fde3e0;color:#c0283a}
+.fxbtn:focus-visible{outline:3px solid #ffcd4a;outline-offset:3px}
+.vf video{filter:brightness(1.07) saturate(1.06)}
 .fld{display:grid;gap:5px}
 .fld label{font:400 15.5px "Jua",sans-serif;color:#2a1418}
 .fld label span{font:400 12px "Noto Sans KR",sans-serif;color:#9a7f86;margin-left:4px}
@@ -171,6 +175,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
           <button type="button" class="chip" data-f="cream" style="background:#fff3df" aria-label="크림 프레임" aria-pressed="false"></button>
           <button type="button" class="chip" data-f="night" style="background:#2a1418" aria-label="밤하늘 프레임" aria-pressed="false"></button>
         </div>
+        <button type="button" class="fxbtn" id="fx" aria-pressed="true">✨ 자연스러운 보정 켜짐</button>
         <div class="fld"><label for="fPlco">🎄 올해의 플코에게 한마디</label><input id="fPlco" maxlength="40" placeholder="예) 올해도 고생 많았어, 내년엔 더 크게!" autocomplete="off"></div>
         <div class="fld"><label for="fMe">⭐ 나에게 한마디</label><input id="fMe" maxlength="40" placeholder="예) 수고했다 나 자신, 내년엔 헬스 꾸준히" autocomplete="off"></div>
         <div class="fld"><label for="fName">이름 <span>(안 써도 돼요)</span></label><input id="fName" maxlength="20" placeholder="예) 레오, 코코" autocomplete="nickname"></div>
@@ -233,7 +238,21 @@ const FR={
   cream:{bg:'#fff3df',dot:'rgba(192,40,58,.10)',title:'#c0283a',sub:'#2f7a4c',lab:'#c0283a',txt:'#2a1418',line:'rgba(42,20,24,.18)'},
   night:{bg:'#2a1418',dot:'rgba(255,255,255,.18)',title:'#ffcd4a',sub:'#f3dfe6',lab:'#ffcd4a',txt:'#fff4ea',line:'rgba(255,255,255,.2)'}
 };
-let frame='red';
+let frame='red',fx=true;
+const fxCache=new WeakMap();
+function enhance(src){
+  const hit=fxCache.get(src);if(hit)return hit;
+  const w=src.width,h=src.height,cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');
+  c.drawImage(src,0,0);const im=c.getImageData(0,0,w,h),d=im.data;
+  const lut=new Uint8ClampedArray(256);for(let v=0;v<256;v++){let x=Math.pow(v/255,0.86);x=(x-.5)*1.05+.5;lut[v]=Math.round(x*255)}
+  for(let i=0;i<d.length;i+=4){let r=lut[d[i]],g=lut[d[i+1]],b=lut[d[i+2]];
+    const l=.299*r+.587*g+.114*b;r=l+(r-l)*1.07;g=l+(g-l)*1.07;b=l+(b-l)*1.07;
+    d[i]=r*1.025+2;d[i+1]=g*1.005+1;d[i+2]=b*.975}
+  c.putImageData(im,0,0);
+  const sm=document.createElement('canvas');sm.width=Math.round(w/7);sm.height=Math.round(h/7);const sc=sm.getContext('2d');sc.imageSmoothingQuality='high';sc.drawImage(cv,0,0,sm.width,sm.height);
+  c.save();c.globalAlpha=.2;c.imageSmoothingQuality='high';c.drawImage(sm,0,0,w,h);c.restore();
+  fxCache.set(src,cv);return cv;
+}
 const shots=[null,null,null,null]; // canvases 540x340 (already mirrored as seen)
 const leo=new Image();leo.src='../leo-sit6.webp';
 const hat=new Image();
@@ -270,7 +289,7 @@ function drawStrip(cv,o){
   // photos
   for(let i=0;i<4;i++){const y=PY+i*(PH+GAP);
     c.fillStyle='rgba(0,0,0,.25)';c.fillRect(PX,y,PW,PH);
-    if(o.shots[i])c.drawImage(o.shots[i],PX,y,PW,PH);
+    if(o.shots[i])c.drawImage(o.fx?enhance(o.shots[i]):o.shots[i],PX,y,PW,PH);
     else{c.fillStyle=f.line;c.font='400 40px Jua, sans-serif';c.textAlign='center';c.fillText(String(i+1),W/2,y+PH/2+14);c.textAlign='left'}}
   // messages
   let y=PY+4*PH+3*GAP+56;
@@ -357,10 +376,11 @@ $('back1').onclick=()=>{step(1);startCam()};
 $('again').onclick=()=>{shots.fill(null);$('fPlco').value='';$('fMe').value='';step(1);refresh();startCam()};
 
 /* ---------- decorate ---------- */
-const vals=()=>({frame,shots,plco:$('fPlco').value.trim(),me:$('fMe').value.trim(),name:$('fName').value.trim()});
+const vals=()=>({frame,shots,fx,plco:$('fPlco').value.trim(),me:$('fMe').value.trim(),name:$('fName').value.trim()});
 let raf=0;function redraw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>drawStrip($('strip'),vals()))}
 ['fPlco','fMe','fName'].forEach(id=>$(id).addEventListener('input',redraw));
 $('fName').value=LS.get('plco-booth-name')||'';
+$('fx').onclick=()=>{fx=!fx;$('fx').setAttribute('aria-pressed',String(fx));$('fx').textContent=fx?'✨ 자연스러운 보정 켜짐':'보정 꺼짐 (원본 그대로)';redraw()};
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{frame=b.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));redraw()});
 leo.onload=hat.onload=redraw;
 document.fonts?.load('400 30px Jua').then(redraw).catch(()=>{});
