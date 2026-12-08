@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코 플리마켓 초대장</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxphoto1">
+<meta name="plco-ver" content="mxtile1">
 <script>
-(function(){const V='mxphoto1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxtile1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -96,6 +96,13 @@
 #invite .boothb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:6px;border:2px solid #2f7a4c;border-radius:12px;padding:11px 14px;cursor:pointer;font:400 16px "Jua",sans-serif;color:#2f7a4c;background:#fff}
 #invite .boothb small{font:400 11px "Jua",sans-serif;color:#fff;background:#2f7a4c;border-radius:999px;padding:3px 8px 2px}
 #invite .boothb:focus-visible{outline:3px solid #ffcd4a;outline-offset:3px}
+#invite .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+#invite .tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 4px 8px;border:2px solid #2f7a4c;border-radius:12px;background:#fff;color:#2f7a4c;font:400 14.5px/1.2 "Jua",sans-serif;white-space:nowrap;transition:transform .12s,background .12s}
+#invite .tile i{font-style:normal;font-size:22px;line-height:1}
+#invite .tile small{position:absolute;top:-8px;right:-5px;font:400 10.5px "Jua",sans-serif;color:#fff;background:#c0283a;border-radius:999px;padding:3px 7px 2px;box-shadow:0 2px 0 #7e1220}
+#invite .tile:hover{background:#eef7f1}
+#invite .tile:active{transform:translateY(2px)}
+#invite .tile:focus-visible{outline:3px solid #ffcd4a;outline-offset:3px}
 #invite .look{display:block;width:100%;border:0;background:none;padding:11px 16px 2px;cursor:pointer;font:400 15px "Jua",sans-serif;color:#80646a;text-decoration:underline!important;text-underline-offset:4px;text-decoration-color:rgba(128,100,106,.4)}
 #invite .go:focus-visible,#invite .look:focus-visible,#invite .door:focus-visible{outline:3px solid #ffcd4a;outline-offset:3px}
 
@@ -256,9 +263,11 @@
       <p class="rule reveal r4"><b>♥ 찜</b>한 사람이 여럿이면 <b>경매</b> 또는 <b>게임</b>!<br>이기면 판매자가 정한 <u>원가에 가져가요</u></p>
       <div class="acts reveal r5">
         <a class="go" href="market/#sell" data-inv>플코 플리마켓에 물건 등록하기</a>
-        <a class="boothb" href="booth/" data-inv>🎪 미니 부스 운영 정보 <small>2곳</small></a>
-        <a class="boothb" href="map/" data-inv>🗺️ 라운지 안내도 보기</a>
-        <a class="boothb" href="photo/" data-inv>📸 포토부스에서 네 컷 찍기</a>
+        <nav class="tiles" aria-label="더 둘러보기">
+          <a class="tile" href="booth/" data-inv aria-label="미니 부스 운영 정보, 2곳"><i aria-hidden="true">🎪</i>미니 부스<small aria-hidden="true">2곳</small></a>
+          <a class="tile" href="map/" data-inv aria-label="라운지 안내도 보기"><i aria-hidden="true">🗺️</i>안내도</a>
+          <a class="tile" href="photo/" data-inv aria-label="포토부스에서 네 컷 찍기"><i aria-hidden="true">📸</i>포토부스</a>
+        </nav>
         <a class="look" href="market/" data-inv>찜하러 구경 가기</a>
       </div>
     </div>
