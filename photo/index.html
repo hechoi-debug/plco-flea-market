@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코네컷</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxtab1">
+<meta name="plco-ver" content="mxname20">
 <script>
-(function(){const V='mxtab1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxname20';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -173,7 +173,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
         </div>
         <div class="fld"><label for="fPlco">🎄 올해의 플코에게 한마디</label><input id="fPlco" maxlength="40" placeholder="예) 올해도 고생 많았어, 내년엔 더 크게!" autocomplete="off"></div>
         <div class="fld"><label for="fMe">⭐ 나에게 한마디</label><input id="fMe" maxlength="40" placeholder="예) 수고했다 나 자신, 내년엔 헬스 꾸준히" autocomplete="off"></div>
-        <div class="fld"><label for="fName">이름 <span>(안 써도 돼요)</span></label><input id="fName" maxlength="12" placeholder="예) 레오" autocomplete="nickname"></div>
+        <div class="fld"><label for="fName">이름 <span>(안 써도 돼요)</span></label><input id="fName" maxlength="20" placeholder="예) 레오, 코코" autocomplete="nickname"></div>
         <label class="wallck"><input type="checkbox" id="fWall" checked> 포토월에 올려서 다른 플코 사람들도 볼 수 있게 할래요 (사이트 주소를 아는 사람이면 누구나 볼 수 있어요)</label>
         <div class="btns">
           <button type="button" class="btn p" id="finish">완성하기</button>
@@ -280,7 +280,8 @@ function drawStrip(cv,o){
     y+=14};
   block('To. 올해의 플코',o.plco);block('To. 나',o.me);
   c.strokeStyle=f.line;c.lineWidth=2;c.beginPath();c.moveTo(PX,H-58);c.lineTo(W-PX,H-58);c.stroke();
-  c.fillStyle=f.sub;c.font='400 24px Jua, sans-serif';c.textAlign='right';c.fillText((o.name?'From. '+o.name+'  ·  ':'')+'📸 플코네컷',W-PX-4,H-22);c.textAlign='left';
+  {const ft=(o.name?'From. '+o.name+'  ·  ':'')+'📸 플코네컷';let fs=24;c.font='400 '+fs+'px Jua, sans-serif';while(fs>15&&c.measureText(ft).width>PW-8){fs--;c.font='400 '+fs+'px Jua, sans-serif'}
+  c.fillStyle=f.sub;c.textAlign='right';c.fillText(ft,W-PX-4,H-22);c.textAlign='left'}
 }
 
 /* ---------- step switching ---------- */
