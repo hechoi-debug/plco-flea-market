@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코네컷</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxqr1">
+<meta name="plco-ver" content="mxlogo2">
 <script>
-(function(){const V='mxqr1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxlogo2';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -123,27 +123,27 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .qrbox img.qr{display:block;width:180px;height:180px;margin:0 auto;border-radius:6px;image-rendering:pixelated;box-shadow:none}
 .qrbox p{margin:10px 0 0;font-size:13.5px;line-height:1.5;word-break:keep-all;color:#5e4248}
 .qrbox p b{font:400 15px "Jua",sans-serif;color:#c0283a}
-.logo{margin:16px 0 6px;font:400 0/1 "Jua",sans-serif}
-.logo .cuts{display:inline-flex;gap:6px;padding:8px 10px;border-radius:14px;background:#1a0a10;box-shadow:0 0 0 3px #c99a3a,0 12px 28px rgba(0,0,0,.5);position:relative}
-.logo .cuts::before,.logo .cuts::after{content:"";position:absolute;left:8px;right:8px;height:4px;background:repeating-linear-gradient(90deg,#fff4ea 0 6px,transparent 6px 12px);opacity:.55}
-.logo .cuts::before{top:2px}.logo .cuts::after{bottom:2px}
-.logo .c{display:grid;place-items:center;width:52px;height:60px;border-radius:6px;font-size:36px;line-height:1;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18)}
-.logo .c:nth-child(1){background:#c0283a;transform:rotate(-4deg)}
-.logo .c:nth-child(2){background:#2f7a4c;transform:rotate(3deg)}
-.logo .c:nth-child(3){background:#ffcd4a;color:#7e1220;transform:rotate(-2deg)}
-.logo .c:nth-child(4){background:#fff3df;color:#c0283a;transform:rotate(4deg)}
-.logo .spark{position:absolute;right:-14px;top:-16px;font-size:26px;transform:rotate(12deg);filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
-.logo .en{display:block;margin-top:12px;font:400 13px/1 "Jua",sans-serif;letter-spacing:.32em;color:#ffcd4a}
-@media(prefers-reduced-motion:no-preference){.logo .c{animation:lgPop .5s cubic-bezier(.3,1.6,.5,1) both}.logo .c:nth-child(2){animation-delay:.08s}.logo .c:nth-child(3){animation-delay:.16s}.logo .c:nth-child(4){animation-delay:.24s}}
-@keyframes lgPop{from{opacity:0;translate:0 -14px;scale:.7}}
-@media(max-width:380px){.logo .c{width:46px;height:54px;font-size:31px}}
+.logo{margin:22px 0 18px;font:400 0/1 "Jua",sans-serif}
+.logo .sign{display:inline-block;position:relative;padding:22px 30px 18px;border-radius:22px;background:radial-gradient(120% 90% at 50% 0,#d8384a 0,#b0202f 55%,#8c1626 100%);box-shadow:inset 0 0 0 3px #ffcd4a,inset 0 0 0 6px #8c1626,0 0 0 3px #5e0d19,0 16px 34px rgba(0,0,0,.55),0 0 40px rgba(255,205,74,.18)}
+.logo .sign::before{content:"";position:absolute;inset:9px;pointer-events:none;--b:radial-gradient(circle,#fffbe6 0 2.2px,#ffd25a 2.8px 3.4px,rgba(255,205,74,.35) 3.8px 5px,transparent 5.5px);background:var(--b) 0 0/18px 12px repeat-x,var(--b) 0 100%/18px 12px repeat-x,var(--b) 0 0/12px 18px repeat-y,var(--b) 100% 0/12px 18px repeat-y}
+.logo .w{position:relative;display:block;font:400 48px/1 "Jua",sans-serif;color:#fff8ee;letter-spacing:.02em;text-shadow:0 3px 0 #6e0f1c,0 0 16px rgba(255,220,140,.6)}
+.logo .w b{font-weight:400;color:#ffd25a}
+.logo .en{position:relative;display:block;margin-top:9px;padding-left:.36em;font:400 11.5px/1 "Jua",sans-serif;letter-spacing:.36em;color:#ffe9b0}
+.logo .cam{position:absolute;right:-18px;top:-20px;font-size:32px;transform:rotate(14deg);filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.logo .strip{position:absolute;left:-16px;bottom:-14px;width:24px;padding:4px 3px 7px;background:#fff7ec;border-radius:3px;display:grid;gap:2px;transform:rotate(-12deg);box-shadow:0 6px 12px rgba(0,0,0,.45)}
+.logo .strip i{display:block;height:10px;border-radius:1px}
+.logo .strip i:nth-child(1){background:#c0283a}.logo .strip i:nth-child(2){background:#2f7a4c}.logo .strip i:nth-child(3){background:#ffcd4a}.logo .strip i:nth-child(4){background:#f29aa8}
+@media(prefers-reduced-motion:no-preference){.logo .sign{animation:lgPop .55s cubic-bezier(.3,1.5,.5,1) both}.logo .sign::before{animation:lgBulb 1.4s steps(2) infinite}}
+@keyframes lgPop{from{opacity:0;translate:0 -12px;scale:.85}}
+@keyframes lgBulb{50%{filter:brightness(.72)}}
+@media(max-width:380px){.logo .sign{padding:20px 24px 16px}.logo .w{font-size:41px}}
 </style>
 <div class="bp">
   <div class="snow" aria-hidden="true"></div>
   <div class="in">
     <header class="hd">
       <span class="pill">🎄 메리 플리스마스! · 2026</span>
-      <h1 class="logo" aria-label="플코네컷"><span class="cuts" aria-hidden="true"><span class="c">플</span><span class="c">코</span><span class="c">네</span><span class="c">컷</span><span class="spark">📸</span></span><span class="en" aria-hidden="true">PLCO 4-CUT</span></h1>
+      <h1 class="logo" aria-label="플코네컷"><span class="sign" aria-hidden="true"><span class="w">플코<b>네컷</b></span><span class="en">PLCO PHOTO BOOTH</span><span class="cam">📸</span><span class="strip"><i></i><i></i><i></i><i></i></span></span></h1>
       <p class="sub">네 컷을 찍고 <b>올해의 플코</b>와 <b>나</b>에게<br>한마디를 남겨 보세요</p>
     </header>
 
