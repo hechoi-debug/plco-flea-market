@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코 플리마켓</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxphoto1">
+<meta name="plco-ver" content="mxprice1">
 <script>
-(function(){const V='mxphoto1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxprice1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -57,7 +57,7 @@ async function refetch(){
   if(uid&&myName())nameOf[uid]=myName();
   emit();
 }
-function goodsSnap(){const by={};state.items.forEach(i=>{(by[i.owner]=by[i.owner]||[]).push({k:i.id,seller:i.seller,name:i.name,note:i.note||'',orig:i.orig,price:i.price,assetId:i.image_path,url:publicUrl(i.image_path),createdAt:ms(i.created_at)})});
+function goodsSnap(){const by={};state.items.forEach(i=>{(by[i.owner]=by[i.owner]||[]).push({k:i.id,seller:i.seller,name:i.name,note:i.note||'',orig:i.orig,price:i.price,priceText:i.price_text||'',assetId:i.image_path,url:publicUrl(i.image_path),createdAt:ms(i.created_at)})});
   return{docs:Object.entries(by).map(([id,v])=>({id,data:()=>({list:v})}))}}
 function votesSnap(){const own=new Map(state.items.map(i=>[i.id,i.owner])),by={};
   const g=u=>by[u]=by[u]||{likes:{},notes:{}};
@@ -85,8 +85,9 @@ async function setGoods(owner,val){
   for(const x of want){
     const row={seller:x.seller,name:x.name,note:x.note||'',orig:x.orig??null,price:x.price??null,image_path:x.assetId};
     const old=have.find(i=>i.id===x.k);
+    if(x.priceText||(old&&'price_text' in old))row.price_text=x.priceText||'';
     if(!old){const r=await sb.from('items').insert(row);if(r.error)throw err(r.error)}
-    else if(['seller','name','note','orig','price','image_path'].some(f=>(old[f]??null)!==(row[f]??null))){
+    else if(['seller','name','note','orig','price','price_text','image_path'].some(f=>(old[f]??null)!==(row[f]??null))){
       const r=await sb.from('items').update(row).eq('id',old.id);if(r.error)throw err(r.error);
       if(old.image_path!==row.image_path)sb.storage.from('photos').remove([old.image_path]).catch(()=>{})}
   }
@@ -288,6 +289,7 @@ h2{font:400 28px/1.15 "Jua",sans-serif;margin:0 0 14px;display:flex;align-items:
 .nm{margin:2px 0 0;font:400 17px/1.25 "Jua",sans-serif;overflow-wrap:anywhere}
 .note{margin:0;font-size:12px;color:var(--csoft);overflow-wrap:anywhere}
 .price{margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}
+.price .sp.txt{font-size:.82em;white-space:normal;word-break:keep-all}
 .org{font-size:12px;color:var(--csoft);text-decoration:line-through}
 .org2{font-size:12px;color:var(--csoft);flex-basis:100%}
 .off{font-size:14px;font-weight:900;color:var(--red)}
@@ -625,14 +627,14 @@ a.booth .bgo{flex:none;font:400 14px "Jua",sans-serif;color:#fff;background:var(
         <label>상품 이름<input type="text" id="fName" required maxlength="40" placeholder="예: 나이키 러닝화 270mm"></label>
         <label>설명<textarea id="fNote" maxlength="200" rows="3" placeholder="예: 내 애착템, 소중해서 오히려 못 신음, 거의 새상품, 박스 있음"></textarea></label>
         <div class="form2">
-          <label>정가 (원)<input type="number" id="fOrig" min="0" max="100000" step="100" inputmode="numeric" placeholder="최대 10만원"></label>
-          <label>판매가 (원)<input type="number" id="fPrice" min="0" max="10000000" step="100" inputmode="numeric" placeholder="0이면 나눔"></label>
+          <label>정가 (원)<input type="number" id="fOrig" min="0" max="10000000" step="100" inputmode="numeric" placeholder="몰라도 돼요"></label>
+          <label>판매가<input type="text" id="fPrice" maxlength="20" autocomplete="off" placeholder="예) 5000 · 나눔 · 커피 한 잔"></label>
         </div>
         <div class="frow">
           <label class="fphoto">사진 (필수)<input type="file" id="fFile" accept="image/*" required></label>
           <div class="btns"><button class="btn" id="fBtn">상품 등록</button><button type="button" class="btn ghost" id="fCancel" hidden>수정 취소</button></div>
         </div>
-        <p class="small" id="fMsg">사진 1장은 꼭 올려 주세요. 정가는 몰라도 돼요. 판매가를 비워 두면 “가격 미정”으로 보여요.</p>
+        <p class="small" id="fMsg">사진 1장은 꼭 올려 주세요. 정가는 몰라도 돼요. 판매가는 최대 10만원이고, 숫자 대신 글(예: 커피 한 잔)도 돼요. 비워 두면 “가격 미정”으로 보여요.</p>
       </form>
       <div class="box"><h3>내가 올린 상품</h3><div class="ilist" id="myList"></div><p class="small">상품 등록·수정은 찜하기가 열려 있는 동안만 할 수 있어요.</p></div>
     </div>
@@ -679,7 +681,7 @@ let saveT=null,dirty=false,delArm=null,goods={},editK=null,busy=false,openId=nul
 const names={};
 const won=p=>p===''||p==null||!Number.isFinite(Number(p))?null:Number(p);
 const money=n=>'₩'+n.toLocaleString('ko-KR');
-const priceTxt=p=>{const n=won(p);return n===null?'가격 미정':n===0?'나눔':money(n)};
+const priceTxt=(p,t)=>{if(t)return t;const n=won(p);return n===null?'가격 미정':n===0?'나눔':money(n)};
 const myList=()=>Array.isArray(goods[me]?.list)?goods[me].list:[];
 const isOpen=()=>cfg.phase!=='closed';
 const canSell=()=>!!me&&isOpen();
@@ -727,10 +729,10 @@ function counts(){const t={},ok=new Set(items.map(i=>i.id)),V=all();for(const u 
 function ranked(){const t=counts();return[...items].sort((a,b)=>(t[b.id]||0)-(t[a.id]||0)||(a.createdAt||0)-(b.createdAt||0))}
 function setStatus(m){$('#status').textContent=m||''}
 
-function priceHtml(it){const o=won(it.orig),p=won(it.price);let h='';
+function priceHtml(it){const o=won(it.orig),p=it.priceText?null:won(it.price);let h='';
   if(o!==null&&o>0&&p!==null&&o>p)h+=`<span class="org">정가 ${money(o)}</span><span class="off">${Math.round((1-p/o)*100)}%</span>`;
   else if(o!==null&&o>0)h+=`<span class="org2">정가 ${money(o)}</span>`;
-  return h+`<span class="sp${p===0?' free':''}">${esc(priceTxt(it.price))}</span>`}
+  return h+`<span class="sp${p===0?' free':''}${it.priceText?' txt':''}">${esc(priceTxt(it.price,it.priceText))}</span>`}
 function likeLine(id){const L=likers(id);if(!L.length)return'아직 찜한 사람이 없어요';
   const s=L.slice(-3).reverse().map(u=>`<b data-uid="${esc(u)}">${esc(u===me?'나':nm(u))}</b>`).join(', ');
   return`♥ ${s}${L.length>3?` 외 ${L.length-3}명`:''}`}
@@ -877,8 +879,8 @@ function renderMine(){
   [...$('#addForm').elements].forEach(el=>{el.disabled=!open||busy});
   const CLOSED_MSG='지금은 찜하기가 마감돼서 상품을 올리거나 고칠 수 없어요.';
   if(!open)$('#fMsg').textContent=CLOSED_MSG;
-  else if($('#fMsg').textContent===CLOSED_MSG)$('#fMsg').textContent='사진 1장은 꼭 올려 주세요. 정가는 몰라도 돼요. 판매가를 비워 두면 “가격 미정”으로 보여요.';
-  $('#myList').innerHTML=L.map(x=>`<div><span>${esc(x.name)} · ${esc(priceTxt(x.price))}</span>${open?`<span class="acts"><button type="button" class="btn ghost" data-edit="${esc(x.k)}">수정</button><button type="button" class="btn ghost" data-mydel="${esc(x.k)}">${delArm==='me~'+x.k?'정말 삭제':'삭제'}</button></span>`:''}</div>`).join('')||'<p class="small">아직 올린 상품이 없어요.</p>';
+  else if($('#fMsg').textContent===CLOSED_MSG)$('#fMsg').textContent='사진 1장은 꼭 올려 주세요. 정가는 몰라도 돼요. 판매가는 최대 10만원이고, 숫자 대신 글(예: 커피 한 잔)도 돼요. 비워 두면 “가격 미정”으로 보여요.';
+  $('#myList').innerHTML=L.map(x=>`<div><span>${esc(x.name)} · ${esc(priceTxt(x.price,x.priceText))}</span>${open?`<span class="acts"><button type="button" class="btn ghost" data-edit="${esc(x.k)}">수정</button><button type="button" class="btn ghost" data-mydel="${esc(x.k)}">${delArm==='me~'+x.k?'정말 삭제':'삭제'}</button></span>`:''}</div>`).join('')||'<p class="small">아직 올린 상품이 없어요.</p>';
 }
 async function writeList(owner,list){await db.doc('goods/'+owner).set({list,updatedAt:Date.now()})}
 function resetForm(){editK=null;$('#addForm').reset();$('#fSeller').value=lastSeller();$('#fFile').required=true;$('#fTitle').textContent='상품 올리기';$('#fBtn').textContent='상품 등록';$('#fCancel').hidden=true}
@@ -886,19 +888,22 @@ $('#sell').addEventListener('toggle',async()=>{if(!$('#sell').open||$('#fSeller'
 $('#fCancel').addEventListener('click',()=>{resetForm();$('#fMsg').textContent='수정을 취소했어요.'});
 $('#myList').addEventListener('click',async e=>{
   const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-mydel]');
-  if(ed){const x=myList().find(i=>i.k===ed.dataset.edit);if(!x)return;editK=x.k;$('#fSeller').value=x.seller||lastSeller();$('#fName').value=x.name||'';$('#fNote').value=x.note||'';$('#fOrig').value=won(x.orig)??'';$('#fPrice').value=won(x.price)??'';$('#fFile').required=!x.url;
+  if(ed){const x=myList().find(i=>i.k===ed.dataset.edit);if(!x)return;editK=x.k;$('#fSeller').value=x.seller||lastSeller();$('#fName').value=x.name||'';$('#fNote').value=x.note||'';$('#fOrig').value=won(x.orig)??'';$('#fPrice').value=x.priceText||(won(x.price)??'');$('#fFile').required=!x.url;
     $('#fTitle').textContent='상품 고치기';$('#fBtn').textContent='수정 저장';$('#fCancel').hidden=false;$('#fMsg').textContent='사진을 새로 고르면 사진도 바뀌어요.';$('#fName').focus();return}
   if(dl){const k=dl.dataset.mydel;if(delArm!=='me~'+k){delArm='me~'+k;renderMine();return}delArm=null;
     try{await writeList(me,myList().filter(i=>i.k!==k));if(editK===k)resetForm()}catch(err){setStatus('삭제하지 못했어요.')}}
 });
+const priceNum=v=>{const t=v.replace(/[\s,₩원]/g,'');let m=t.match(/^(\d+(?:\.\d+)?)만$/);if(m)return Math.round(Number(m[1])*10000);if(/^\d+$/.test(t))return Number(t);if(/^(나눔|무료|공짜)$/.test(t))return 0;return null};
 const numIn=(v,max)=>v===''?null:Math.max(0,Math.min(max,Math.round(Number(v))));
 $('#addForm').addEventListener('submit',async e=>{e.preventDefault();if(!canSell()||busy)return;
   const name=$('#fName').value.trim();if(!name)return;
   const seller=$('#fSeller').value.trim().slice(0,20);if(!seller){$('#fMsg').textContent='판매자 이름을 적어 주세요.';$('#fSeller').focus();return}
   const pv=$('#fPrice').value.trim(),ov=$('#fOrig').value.trim();
-  if((pv!==''&&!Number.isFinite(Number(pv)))||(ov!==''&&!Number.isFinite(Number(ov)))){$('#fMsg').textContent='가격은 숫자로 적어 주세요.';return}
-  if(ov!==''&&Number(ov)>100000){$('#fMsg').textContent='정가는 최대 10만원까지 적을 수 있어요.';$('#fOrig').focus();return}
-  const price=numIn(pv,10000000),orig=numIn(ov,100000);
+  if(ov!==''&&!Number.isFinite(Number(ov))){$('#fMsg').textContent='정가는 숫자로 적어 주세요.';$('#fOrig').focus();return}
+  // 판매가: a number (5000, 5,000원, 1.5만) is a price up to 100,000 won; anything else is shown as written
+  const pn=priceNum(pv);
+  if(pn!==null&&pn>100000){$('#fMsg').textContent='판매가는 최대 10만원까지 적을 수 있어요.';$('#fPrice').focus();return}
+  const price=pv===''?null:pn,priceText=pv!==''&&pn===null?pv.slice(0,20):'',orig=numIn(ov,10000000);
   {const f=$('#fFile').files[0],old=editK?myList().find(i=>i.k===editK):null;
    if(!f&&!old?.url){$('#fMsg').textContent='상품 사진을 1장 골라 주세요. 사진이 있어야 등록돼요.';return}
    if(f&&!/^image\//.test(f.type)){$('#fMsg').textContent='사진 파일(이미지)만 올릴 수 있어요.';return}}
@@ -906,7 +911,7 @@ $('#addForm').addEventListener('submit',async e=>{e.preventDefault();if(!canSell
   try{const f=$('#fFile').files[0],L=myList(),old=editK?L.find(i=>i.k===editK):null;
     let assetId=old?.assetId||'',url=old?.url||'';
     if(f){if(!assets)throw{code:'사진 올리기 권한 없음'};const r=await assets.upload(f);assetId=r.id;url=r.url}
-    const rec={k:old?.k||Date.now().toString(36)+Math.random().toString(36).slice(2,6),seller,name,note:$('#fNote').value.trim(),orig,price,assetId,url,createdAt:old?.createdAt||Date.now()};
+    const rec={k:old?.k||Date.now().toString(36)+Math.random().toString(36).slice(2,6),seller,name,note:$('#fNote').value.trim(),orig,price,priceText,assetId,url,createdAt:old?.createdAt||Date.now()};
     await writeList(me,old?L.map(i=>i.k===old.k?rec:i):[...L,rec]);
     $('#fMsg').textContent=`“${name}” ${old?'수정했어요':'올렸어요'}.`;resetForm()}
   catch(err){$('#fMsg').textContent=err?.code==='not_granted'?'올릴 수 없어요. 찜하기가 마감됐는지 확인해 주세요.':'올리지 못했어요'+(err?.code?` (${err.code})`:'')+'.'}
@@ -915,7 +920,7 @@ $('#addForm').addEventListener('submit',async e=>{e.preventDefault();if(!canSell
 /* admin */
 async function setCfg(patch){try{await db.doc('config/state').set({...cfg,...patch})}catch(e){setStatus('설정을 저장하지 못했어요: '+(e?.code||''))}}
 function renderAdmin(){
-  $('#ilist').innerHTML=items.map(i=>`<div><span>${esc(i.name)} · ${esc(priceTxt(i.price))} · ${sellerTag(i,'span')}</span><button type="button" class="btn ghost" data-del="${esc(i.id)}">${delArm===i.id?'정말 내리기':'내리기'}</button></div>`).join('')||'<p class="small">아직 상품이 없어요.</p>';
+  $('#ilist').innerHTML=items.map(i=>`<div><span>${esc(i.name)} · ${esc(priceTxt(i.price,i.priceText))} · ${sellerTag(i,'span')}</span><button type="button" class="btn ghost" data-del="${esc(i.id)}">${delArm===i.id?'정말 내리기':'내리기'}</button></div>`).join('')||'<p class="small">아직 상품이 없어요.</p>';
   const ph=cfg.phase,t=counts(),people=Object.values(all()).filter(v=>Object.keys(v?.likes||{}).length).length;
   let h=`<h3>진행 단계</h3><p class="small">찜한 사람 ${people}명 · 상품 ${items.length}개 · 찜 ${Object.values(t).reduce((a,b)=>a+b,0)}개</p>`;
   if(ph!=='closed')h+=`<button class="btn" data-a="close">찜하기 마감</button><p class="small">마감하면 찜과 상품 등록이 멈추고, 그때 찜 수와 순위가 확정돼요.</p>`;
