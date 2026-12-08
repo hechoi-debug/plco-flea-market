@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코네컷</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxrev1">
+<meta name="plco-ver" content="mxqr1">
 <script>
-(function(){const V='mxrev1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxqr1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -119,6 +119,10 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 @media(min-width:600px){body{padding-bottom:96px}}
 .bp .in{padding-top:max(6px,env(safe-area-inset-top,0px))}
 .lb{z-index:60!important}
+.qrbox{margin:14px auto 0;max-width:300px;background:#fff7ec;color:#2a1418;border-radius:16px;padding:14px 14px 12px;text-align:center}
+.qrbox img.qr{display:block;width:180px;height:180px;margin:0 auto;border-radius:6px;image-rendering:pixelated;box-shadow:none}
+.qrbox p{margin:10px 0 0;font-size:13.5px;line-height:1.5;word-break:keep-all;color:#5e4248}
+.qrbox p b{font:400 15px "Jua",sans-serif;color:#c0283a}
 .logo{margin:16px 0 6px;font:400 0/1 "Jua",sans-serif}
 .logo .cuts{display:inline-flex;gap:6px;padding:8px 10px;border-radius:14px;background:#1a0a10;box-shadow:0 0 0 3px #c99a3a,0 12px 28px rgba(0,0,0,.5);position:relative}
 .logo .cuts::before,.logo .cuts::after{content:"";position:absolute;left:8px;right:8px;height:4px;background:repeating-linear-gradient(90deg,#fff4ea 0 6px,transparent 6px 12px);opacity:.55}
@@ -194,9 +198,11 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
         <img class="done-img" id="doneImg" alt="완성된 네 컷 사진">
         <p class="hint" id="doneMsg"></p>
         <div class="btns">
-          <button type="button" class="btn p" id="save">📥 내 폰에 저장하기</button>
+          <button type="button" class="btn p" id="save">📥 이 기기에 저장하기</button>
+          <button type="button" class="btn g" id="qr">📱 QR 찍어서 내 폰으로 받기</button>
           <button type="button" class="btn s" id="again">한 번 더 찍기</button>
         </div>
+        <div class="qrbox" id="qrBox" hidden></div>
         <p class="hint">저장이 안 되면 사진을 길게 눌러 저장해 주세요.</p>
       </div>
     </section>
@@ -206,7 +212,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
       <div class="wgrid" id="wgrid"></div>
       <p class="wempty" id="wempty">불러오는 중이에요…</p>
     </section>
-    <p class="foot">사진은 이 기기에서 바로 만들어져요. 포토월에 올린 것만 저장돼요.</p>
+    <p class="foot">사진은 이 기기에서 바로 만들어져요. 포토월에 올리거나 QR로 받은 사진만 서버에 저장돼요.</p>
   </div>
 </div>
 
@@ -216,9 +222,11 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
     <div class="txt" id="lbTxt"></div>
     <div class="btns">
       <a class="btn s" id="lbSave" download>📥 저장하기</a>
+      <button type="button" class="btn s" id="lbQr">📱 QR로 내 폰에 받기</button>
       <button type="button" class="btn s" id="lbDel" hidden>🗑️ 포토월에서 내리기</button>
       <button type="button" class="btn p" id="lbClose">닫기</button>
     </div>
+    <div class="qrbox" id="lbQrBox" hidden></div>
   </div>
 </div>
 
@@ -379,7 +387,7 @@ $('pick').onchange=async e=>{
 };
 $('toDeco').onclick=()=>{step(2);redraw()};
 $('back1').onclick=()=>{step(1);startCam()};
-$('again').onclick=()=>{shots.fill(null);$('fPlco').value='';$('fMe').value='';$('fName').value='';$('fWall').checked=true;step(1);refresh();startCam()};
+$('again').onclick=()=>{$('qrBox').hidden=true;shots.fill(null);$('fPlco').value='';$('fMe').value='';$('fName').value='';$('fWall').checked=true;step(1);refresh();startCam()};
 
 /* ---------- decorate ---------- */
 const vals=()=>({frame,shots,fx,plco:$('fPlco').value.trim(),me:$('fMe').value.trim(),name:$('fName').value.trim()});
@@ -390,7 +398,7 @@ document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{frame=b.dataset.f;d
 leo.onload=hat.onload=redraw;
 document.fonts?.load('400 30px Jua').then(redraw).catch(()=>{});
 
-let lastBlob=null,lastUrl='';
+let lastBlob=null,lastUrl='',lastPath=null;
 $('finish').onclick=async()=>{
   const v=vals();if(!v.plco&&!v.me){$('st2').textContent='한마디를 하나 이상 적어 주세요 🙂';$('fPlco').focus();return}
   $('finish').disabled=true;$('st2').textContent='';
@@ -398,7 +406,7 @@ $('finish').onclick=async()=>{
   drawStrip($('strip'),v);
   try{lastBlob=await new Promise((r,j)=>$('strip').toBlob(b=>b?r(b):j(new Error('blob')),'image/jpeg',.9))}
   catch(e){$('st2').textContent='사진을 만들지 못했어요. 새로고침한 뒤 다시 해 주세요.';$('finish').disabled=false;return}
-  if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(lastBlob);
+  if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(lastBlob);lastPath=null;$('qrBox').hidden=true;$('qr').disabled=false;
   $('doneImg').src=lastUrl;
   let msg='완성! 🎉 저장해서 간직해 보세요.';
   if($('fWall').checked){$('finish').textContent='포토월에 올리는 중…';
@@ -407,6 +415,25 @@ $('finish').onclick=async()=>{
   $('doneMsg').textContent=msg;$('finish').disabled=false;$('finish').textContent='완성하기';step(3);
 };
 $('save').onclick=()=>saveBlob(lastBlob);
+/* QR: open the picture on your own phone (handy at the shared iMac) */
+let qrLib=null;
+const loadQr=()=>qrLib||(qrLib=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';sc.onload=()=>window.qrcode?ok(window.qrcode):no(new Error('qr'));sc.onerror=()=>{qrLib=null;no(new Error('qr'))};document.head.appendChild(sc)}));
+async function showQr(box,url){
+  box.hidden=false;box.textContent='QR 만드는 중…';
+  try{const q=(await loadQr())(0,'M');q.addData(url);q.make();
+    box.innerHTML='<img class="qr" alt="사진을 여는 QR 코드"><p><b>폰 카메라로 QR을 비춰 주세요</b><br>사진이 열리면 길게 눌러 \'사진 앱에 저장\'을 누르면 돼요.</p>';
+    const im=box.querySelector('img');im.onload=()=>box.scrollIntoView({block:'nearest',behavior:'smooth'});im.src=q.createDataURL(8,2)}
+  catch(e){box.textContent='QR을 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'}
+}
+$('qr').onclick=async()=>{if(!lastBlob)return;const b=$('qrBox'),btn=$('qr');btn.disabled=true;
+  try{if(!lastPath){b.hidden=false;b.textContent='사진 올리는 중…';
+      try{await ready}catch(e){throw new Error('login')}
+      const path=uid+'/qr-'+Date.now()+'.jpg';
+      const up=await sb.storage.from('photos').upload(path,lastBlob,{contentType:'image/jpeg',upsert:false});
+      if(up.error)throw up.error;lastPath=path}
+    await showQr(b,pub(lastPath))}
+  catch(e){b.hidden=false;b.textContent='사진을 올리지 못했어요. 잠시 뒤 다시 눌러 주세요.'}
+  btn.disabled=false};
 async function saveBlob(blob){
   if(!blob)return;const name='plco-4cut-'+Date.now()+'.jpg';
   try{const file=new File([blob],name,{type:'image/jpeg'});
@@ -428,8 +455,9 @@ async function post(v,blob){
   const path=uid+'/booth-'+Date.now()+'.jpg';
   const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
   if(up.error){const x=new Error('up');x.userMsg='사진 올리기 실패';throw x}
+  if(blob===lastBlob)lastPath=path;
   const r=await sb.from('booth_posts').insert({author:v.name,to_plco:v.plco,to_me:v.me,image_path:path});
-  if(r.error){sb.storage.from('photos').remove([path]).catch(()=>{});const x=new Error('ins');x.userMsg=errMsg(r.error);throw x}
+  if(r.error){sb.storage.from('photos').remove([path]).catch(()=>{});if(lastPath===path)lastPath=null;const x=new Error('ins');x.userMsg=errMsg(r.error);throw x}
   loadWall();
 }
 const pub=p=>sb.storage.from('photos').getPublicUrl(p).data.publicUrl;
@@ -453,10 +481,11 @@ function openLb(i){const p=posts[i];if(!p)return;cur=p;
   const add=(lab,txt)=>{if(!txt)return;const d=document.createElement('div');const b=document.createElement('b');b.textContent=lab+' ';d.append(b,document.createTextNode(txt));t.appendChild(d)};
   add('🎄 To. 올해의 플코',p.to_plco);add('⭐ To. 나',p.to_me);add('✍️ From.',p.author||'익명의 플코인');
   $('lbSave').href=pub(p.image_path)+'?download=plco-4cut.jpg';
-  $('lbDel').hidden=!(p.owner===uid||adminCode);
+  $('lbDel').hidden=!(p.owner===uid||adminCode);$('lbQrBox').hidden=true;
   $('lb').hidden=false;$('lbClose').focus();
 }
 $('lbClose').onclick=()=>{$('lb').hidden=true};
+$('lbQr').onclick=()=>{if(cur)showQr($('lbQrBox'),pub(cur.image_path))};
 $('lb').onclick=e=>{if(e.target===$('lb'))$('lb').hidden=true};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').hidden=true});
 $('lbDel').onclick=async()=>{if(!cur||!confirm('이 네 컷을 포토월에서 내릴까요?'))return;
