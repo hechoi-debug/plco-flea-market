@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코 플리마켓</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxrev1">
+<meta name="plco-ver" content="mxshr1">
 <script>
-(function(){const V='mxrev1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxshr1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -330,6 +330,7 @@ h2{font:400 28px/1.15 "Jua",sans-serif;margin:0 0 14px;display:flex;align-items:
 .shd h3{margin:0;font:400 22px/1.2 "Jua",sans-serif;overflow-wrap:anywhere}
 .shd .x{flex:none;align-self:flex-start;width:36px;height:36px;border-radius:50%;border:0;background:#f0e3d4;color:var(--cink);font-size:18px;cursor:pointer}
 .sbody{overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.sbody>*{flex-shrink:0}
 .hello{margin:0;padding:10px 12px;border-radius:12px;background:#ffe3e6;color:#8e1622;font-weight:700;font-size:14px}
 .sec h4{margin:0 0 8px;font:400 17px "Jua",sans-serif}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
