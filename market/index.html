@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코 플리마켓</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxhi1">
+<meta name="plco-ver" content="mxsrch1">
 <script>
-(function(){const V='mxhi1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxsrch1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -657,8 +657,10 @@ body{padding-top:env(safe-area-inset-top,0px)}
     <ol class="rlist" id="rlist"></ol>
   </section>
   <h2 id="allTitle" hidden>🎁 전체 상품 <span class="acnt" id="allCnt"></span></h2>
+  <div class="srch" id="srch" hidden><span class="si" aria-hidden="true">🔍</span><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="물건 이름·판매자로 찾기 (예: 백팩)" aria-label="상품 검색"><button type="button" id="qx" hidden aria-label="검색어 지우기">✕</button></div>
   <div class="sorts" id="sorts" role="group" aria-label="정렬" hidden><button type="button" data-sort="pop">♥ 인기순</button><button type="button" data-sort="price">낮은 가격순</button><button type="button" data-sort="priceHi">높은 가격순</button><button type="button" data-sort="seller">판매자별</button></div>
   <div id="grid" class="grid"></div>
+  <p class="nores" id="noRes" hidden><strong>찾는 물건이 없어요</strong><span>다른 말로 찾아보거나 검색어를 지워 보세요.</span></p>
 </div></main>
 
 <section class="band admin" id="admin" hidden><div class="wrap">
@@ -756,6 +758,10 @@ function likeLine(id){const L=likers(id);if(!L.length)return'아직 찜한 사�
   return`♥ ${s}${L.length>3?` 외 ${L.length-3}명`:''}`}
 
 document.addEventListener('click',e=>{const b=e.target.closest('#sorts [data-sort]');if(!b||b.dataset.sort===sortBy)return;sortBy=b.dataset.sort;try{localStorage.setItem('plco-sort',sortBy)}catch(x){}render();$('#allTitle').scrollIntoView({block:'start',behavior:'smooth'})});
+let qWords=[];
+function hit(it){if(!qWords.length)return true;const h=[it.name,it.note,it.seller].map(x=>String(x||'')).join(' ').toLowerCase().replace(/\s+/g,'');return qWords.every(w=>h.includes(w))}
+let qT=0;$('#q').addEventListener('input',()=>{const v=$('#q').value;$('#qx').hidden=!v;clearTimeout(qT);qT=setTimeout(()=>{qWords=v.toLowerCase().split(/\s+/).filter(Boolean);render()},150)});
+$('#qx').addEventListener('click',()=>{$('#q').value='';$('#qx').hidden=true;qWords=[];render();$('#q').focus()});
 function render(){
   const ph=cfg.phase;
   [...$('#steps').children].forEach((li,i)=>li.classList.toggle('on',ph==='closed'?i===2:i<2));
@@ -765,20 +771,21 @@ function render(){
   const t=counts(),list=ranked(),top=Math.max(1,...list.map(i=>t[i.id]||0)),locked=!isOpen()||!me;
   // live ranking
   const rk=list.filter(i=>t[i.id]).slice(0,5);
-  $('#liveTag').textContent=isOpen()?'LIVE':'확정';$('#rankTitle').textContent=isOpen()?'실시간 인기 순위':'찜 마감 · 인기 TOP 5';$('#rankSub').textContent=isOpen()?'찜이 많은 순서예요. 여럿이 찜한 물건은 현장에서 경매·게임으로!':'찜한 사람이 여럿이면 현장에서 경매 또는 게임! 이기면 판매자가 정한 원가에 가져가요';$('#rank').hidden=!ready||!rk.length;$('#allTitle').hidden=!ready||!list.length;$('#sorts').hidden=!ready||!list.length;$('#sorts').querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===sortBy));$('#allCnt').textContent=list.length+'개';
+  $('#liveTag').textContent=isOpen()?'LIVE':'확정';$('#rankTitle').textContent=isOpen()?'실시간 인기 순위':'찜 마감 · 인기 TOP 5';$('#rankSub').textContent=isOpen()?'찜이 많은 순서예요. 여럿이 찜한 물건은 현장에서 경매·게임으로!':'찜한 사람이 여럿이면 현장에서 경매 또는 게임! 이기면 판매자가 정한 원가에 가져가요';$('#rank').hidden=!ready||!rk.length;$('#allTitle').hidden=!ready||!list.length;$('#sorts').hidden=!ready||!list.length;$('#srch').hidden=!ready||!list.length;$('#sorts').querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===sortBy));$('#allCnt').textContent=list.length+'개';
   const rb=fx.snap('#rlist [data-key]');
   $('#rlist').innerHTML=rk.map((it,i)=>`<li class="${i===0?'r1':''}" data-key="${esc(it.id)}" data-n="${t[it.id]}" data-open="${esc(it.id)}"><span class="no">${i+1}</span>${thumb(it)}<span class="rt"><strong>${esc(it.name)}</strong><span>판매 ${sellerTag(it,'span')}</span></span><span class="hc">♥ ${t[it.id]}</span><span class="bar"><i style="width:${Math.round(t[it.id]/top*100)}%"></i></span></li>`).join('');
   fx.after('#rlist [data-key]',rb,'.hc');
   // all blocks
   if(!ready){$('#grid').innerHTML='<div class="empty"><span class="tag">잠시만요</span><strong>상품을 불러오는 중이에요</strong>잠시만 기다려 주세요.</div>'}
   else if(!list.length){$('#grid').innerHTML='<div class="empty"><span class="tag">곧 열려요</span><strong>아직 올라온 상품이 없어요</strong>물건 사진이 모이면 이곳에 상품 블록으로 올라와요.</div>'}
-  else{const before=fx.snap('#grid [data-key]'),pos=new Map(list.map((it,k)=>[it.id,k])),view=sorted(list),per={};view.forEach(it=>{const s=String(it.seller||'').trim();per[s]=(per[s]||0)+1});let prev=null;$('#grid').innerHTML=view.map(it=>{const i=pos.get(it.id),sk=String(it.seller||'').trim(),head=sortBy==='seller'&&sk!==prev?`<h3 class="sgrp"><span>${esc(sk||'이름 없음')}</span><small>${per[sk]}개</small></h3>`:'';prev=sk;
+  else{const before=fx.snap('#grid [data-key]'),pos=new Map(list.map((it,k)=>[it.id,k])),view=sorted(list).filter(hit),per={};view.forEach(it=>{const s=String(it.seller||'').trim();per[s]=(per[s]||0)+1});let prev=null;$('#grid').innerHTML=view.map(it=>{const i=pos.get(it.id),sk=String(it.seller||'').trim(),head=sortBy==='seller'&&sk!==prev?`<h3 class="sgrp"><span>${esc(sk||'이름 없음')}</span><small>${per[sk]}개</small></h3>`:'';prev=sk;
     const n=t[it.id]||0,on=!!mine.likes?.[it.id],c=comments(it.id).length;
     return head+`<article class="pc${on?' mine':''}" data-key="${esc(it.id)}" data-n="${n}"><div class="pc-box"><div class="pc-ph" data-open="${esc(it.id)}">${thumb(it,'')}${i<3&&n?`<span class="pc-rk">${i+1}위</span>`:''}<button class="heart${on?' on':''}" data-act="like" data-id="${esc(it.id)}" aria-pressed="${on}" aria-label="${esc(it.name)} 찜${on?' 취소':''}" ${locked?'disabled':''}><span class="hi">${on?'♥':'♡'}</span><b>${n}</b></button></div>
       <p class="pc-pr">${saleTag(it)}</p>
       <p class="pc-nm" data-open="${esc(it.id)}">${esc(it.name)}</p>
       <div class="pc-ft"><span class="pc-sl">${sellerTag(it,'b')}</span><button class="pc-cm" data-open="${esc(it.id)}" aria-label="${esc(it.name)} 찜한 사람과 댓글 보기">💬 ${c}</button></div>
     </div></article>`}).join('');fx.after('#grid [data-key]',before,'.heart b')}
+  {const shown=document.querySelectorAll('#grid .pc').length;$('#noRes').hidden=!(ready&&list.length&&qWords.length&&!shown);$('#allCnt').textContent=ready&&qWords.length?shown+' / '+list.length+'개':list.length+'개'}
   renderMine();
   if(openId)renderSheet();
   if(admin)renderAdmin();
@@ -1086,6 +1093,17 @@ body .grid{row-gap:18px}
 .sgrp:first-child{border-top:0;padding-top:0}
 @media(max-width:640px){body .grid{row-gap:12px}body .rlist .rt strong{font-size:14px}}
 #allTitle{scroll-margin-top:96px}
+.srch{position:relative;display:flex;align-items:center;margin:-4px 0 12px;max-width:520px}
+.srch .si{position:absolute;left:14px;font-size:15px;pointer-events:none;opacity:.75}
+.srch input{width:100%;height:44px;padding:0 42px 0 40px;border-radius:999px;border:2px solid rgba(255,244,234,.22);background:#fff8f0;color:#2a1418;font:500 15px "Noto Sans KR",sans-serif;outline:none;-webkit-appearance:none;appearance:none}
+.srch input::placeholder{color:#a8968a}
+.srch input:focus{border-color:#ffd84a;box-shadow:0 0 0 3px rgba(255,216,74,.25)}
+.srch input::-webkit-search-cancel-button{display:none}
+.srch button{position:absolute;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:#efe4d8;color:#5e4248;font-size:13px;cursor:pointer}
+.nores{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 30px;padding:28px 16px;border-radius:16px;background:rgba(255,244,234,.06);color:#d9c6bd;text-align:center;font-size:14px}
+.nores strong{font:400 19px "Jua",sans-serif;color:#fff4ea}
+.nores[hidden]{display:none}
+@media(max-width:640px){.srch{max-width:none}.srch input{font-size:16px;height:42px}}
 .sorts{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 16px}
 .sorts button{font:400 15px/1 "Jua",sans-serif;padding:9px 14px 8px;border-radius:999px;border:2px solid rgba(255,244,234,.35);background:transparent;color:#fff4ea;cursor:pointer}
 .sorts button[aria-pressed="true"]{background:#ffd84a;border-color:#ffd84a;color:#2a1418}
