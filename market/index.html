@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코 플리마켓</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxcard1">
+<meta name="plco-ver" content="mxcardA">
 <script>
-(function(){const V='mxcard1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxcardA';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -746,7 +746,7 @@ function sorted(list){if(sortBy==='price')return[...list].sort((a,b)=>{const x=p
 function ranked(){const t=counts();return[...items].sort((a,b)=>(t[b.id]||0)-(t[a.id]||0)||(a.createdAt||0)-(b.createdAt||0))}
 function setStatus(m){$('#status').textContent=m||''}
 
-function origCell(it){const o=won(it.orig),p=it.priceText?null:won(it.price);if(o===null||o<=0)return'<div class="pc-c pc-or none"><small>정가</small><span>-</span></div>';const off=p!==null&&o>p?`<em>${Math.round((1-p/o)*100)}%</em>`:'';return`<div class="pc-c pc-or"><small>정가</small><span><s>${money(o)}</s>${off}</span></div>`}
+function saleTag(it){const o=won(it.orig),p=it.priceText?null:won(it.price),t=esc(priceTxt(it.price,it.priceText));const s=`<b class="${it.priceText?'txt':''}${p===0?' free':''}">${t}</b>`;return o!==null&&o>0&&(p===null||o>p)?s+`<s>${money(o)}</s>`:s}
 function priceHtml(it){const o=won(it.orig),p=it.priceText?null:won(it.price);let h='';
   if(o!==null&&o>0&&p!==null&&o>p)h+=`<span class="org">정가 ${money(o)}</span><span class="off">${Math.round((1-p/o)*100)}%</span>`;
   else if(o!==null&&o>0)h+=`<span class="org2">정가 ${money(o)}</span>`;
@@ -774,10 +774,10 @@ function render(){
   else if(!list.length){$('#grid').innerHTML='<div class="empty"><span class="tag">곧 열려요</span><strong>아직 올라온 상품이 없어요</strong>물건 사진이 모이면 이곳에 상품 블록으로 올라와요.</div>'}
   else{const before=fx.snap('#grid [data-key]'),pos=new Map(list.map((it,k)=>[it.id,k])),view=sorted(list),per={};view.forEach(it=>{const s=String(it.seller||'').trim();per[s]=(per[s]||0)+1});let prev=null;$('#grid').innerHTML=view.map(it=>{const i=pos.get(it.id),sk=String(it.seller||'').trim(),head=sortBy==='seller'&&sk!==prev?`<h3 class="sgrp"><span>${esc(sk||'이름 없음')}</span><small>${per[sk]}개</small></h3>`:'';prev=sk;
     const n=t[it.id]||0,on=!!mine.likes?.[it.id],c=comments(it.id).length;
-    return head+`<article class="pc${on?' mine':''}" data-key="${esc(it.id)}" data-n="${n}"><p class="pc-tab">${sellerTag(it,'b')}</p><div class="pc-box"><div class="pc-ph" data-open="${esc(it.id)}">${thumb(it,'')}${imgOk(it.url)?'<span class="zm" aria-hidden="true">⤢</span>':''}${n?`<span class="rk${i===0?' r1':''}">${ord(i+1)}</span>`:''}${i<3&&n?'<span class="hot">HOT</span>':''}</div>
+    return head+`<article class="pc${on?' mine':''}" data-key="${esc(it.id)}" data-n="${n}"><p class="pc-tab">${sellerTag(it,'b')}</p><div class="pc-box"><div class="pc-ph" data-open="${esc(it.id)}">${thumb(it,'')}${i<3&&n?`<span class="pc-rk">${i+1}위</span>`:''}<button class="heart${on?' on':''}" data-act="like" data-id="${esc(it.id)}" aria-pressed="${on}" aria-label="${esc(it.name)} 찜${on?' 취소':''}" ${locked?'disabled':''}><span class="hi">${on?'♥':'♡'}</span><b>${n}</b></button></div>
+      <p class="pc-pr">${saleTag(it)}</p>
       <p class="pc-nm" data-open="${esc(it.id)}">${esc(it.name)}</p>
-      <div class="pc-two">${origCell(it)}<div class="pc-c pc-pr"><small>판매가</small><span class="pc-v${it.priceText?' txt':''}${!it.priceText&&won(it.price)===0?' free':''}">${esc(priceTxt(it.price,it.priceText))}</span></div></div>
-      <div class="pc-two"><button class="heart${on?' on':''}" data-act="like" data-id="${esc(it.id)}" aria-pressed="${on}" aria-label="${esc(it.name)} 찜${on?' 취소':''}" ${locked?'disabled':''}><span class="hi">${on?'♥':'♡'}</span>찜 <b>${n}</b></button><button class="cmb" data-open="${esc(it.id)}" aria-label="${esc(it.name)} 찜한 사람과 댓글 보기">💬 댓글 <b>${c}</b></button></div>
+      <button class="pc-cm" data-open="${esc(it.id)}" aria-label="${esc(it.name)} 찜한 사람과 댓글 보기">💬 댓글 ${c}</button>
     </div></article>`}).join('');fx.after('#grid [data-key]',before,'.heart b')}
   renderMine();
   if(openId)renderSheet();
@@ -1045,36 +1045,28 @@ body .pagenav a{flex:none;white-space:nowrap;padding:6px 11px}
 body .sell{box-shadow:0 0 0 4px rgba(255,216,74,.25),0 0 30px rgba(255,216,74,.22),0 8px 22px rgba(0,0,0,.3)}
 /* item list: a clear section title with a count */
 body #allTitle{margin:6px 0 14px;font-size:30px;color:#fff4ea}
-/* item card v2: seller tab + photo + name + [정가|판매가] + [찜|댓글] */
-.pc{display:flex;flex-direction:column;min-width:0;transition:transform .25s}
-.pc:hover{transform:translateY(-3px)}
-.pc-tab{align-self:flex-start;max-width:78%;margin:0;padding:7px 14px 5px;background:var(--cream);border-radius:12px 12px 0 0;font:400 14px/1.2 "Jua",sans-serif;color:var(--cink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
-.pc-tab b{font-weight:400}
-.pc-tab::after{content:"";position:absolute;right:-12px;bottom:0;width:12px;height:12px;background:radial-gradient(circle at 100% 0,transparent 11.5px,var(--cream) 12px)}
-.pc-box{flex:1;display:flex;flex-direction:column;gap:7px;background:var(--cream);color:var(--cink);border-radius:0 16px 16px 16px;padding:9px 9px 10px;box-shadow:0 5px 0 #12060c}
-.pc.mine .pc-box{box-shadow:0 0 0 2px var(--red),0 5px 0 #12060c}
-.pc-ph{position:relative;width:100%;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#f3e6d6;display:grid;place-items:center;cursor:pointer}
+/* item card A: quiet card, one accent (price + heart) */
+.pc{display:flex;flex-direction:column;min-width:0}
+.pc-tab{align-self:flex-start;max-width:80%;margin:0;padding:5px 12px 3px;background:var(--cream);border-radius:10px 10px 0 0;font:500 12px/1.3 "Noto Sans KR",sans-serif;color:#8a7466;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-tab b{font-weight:500}
+.pc-box{flex:1;display:flex;flex-direction:column;background:var(--cream);color:var(--cink);border-radius:0 14px 14px 14px;padding:8px 8px 10px}
+.pc.mine .pc-box{box-shadow:inset 0 0 0 2px var(--red)}
+.pc-ph{position:relative;width:100%;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:#efe4d8;display:grid;place-items:center;cursor:pointer}
 .pc-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.pc-ph>span:first-child{font:400 46px "Jua",sans-serif;color:var(--or);opacity:.6}
-.pc-nm{margin:0;font:400 16px/1.25 "Jua",sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-height:2.5em;cursor:pointer}
-.pc-two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.pc-c{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;padding:6px 8px;border-radius:10px;background:#f3e6d6}
-.pc-c small{font-size:10.5px;color:var(--csoft);line-height:1.2}
-.pc-c>span{font-weight:900;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
-.pc-or>span{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;color:var(--csoft);font-weight:700;font-size:12.5px}
-.pc-or s{text-decoration:line-through}
-.pc-or em{font-style:normal;font-weight:900;color:var(--red)}
-.pc-or.none>span{opacity:.6}
-.pc-pr{background:#fff;box-shadow:inset 0 0 0 2px #f0d9c4}
-.pc-v{font-size:15px!important}
-.pc-v.free{color:var(--or)}
-.pc-v.txt{font-size:12.5px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
-body .grid .pc .heart,body .grid .pc .cmb{flex:none;width:100%;min-width:0;height:36px;margin:0;padding:0 6px;font:700 13px "Noto Sans KR",sans-serif;gap:4px}
-body .grid .pc .cmb{box-shadow:0 3px 0 #d9c4ae}
-body .grid .pc .heart.on{box-shadow:0 3px 0 var(--redd)}
-body .grid .pc .heart:not(.on){box-shadow:inset 0 0 0 2px var(--red),0 3px 0 #e7c9c9}
-@media(max-width:640px){.pc-tab{font-size:13px;padding:6px 11px 4px}.pc-box{padding:7px 7px 9px;gap:6px}.pc-nm{font-size:15px}.pc-c{padding:5px 6px}.pc-v{font-size:14px!important}body .grid .pc .heart,body .grid .pc .cmb{height:34px;font-size:12px}}
-@media(max-width:360px){.pc-two{gap:4px}.pc-or>span{font-size:11.5px}}
+.pc-ph>span:first-child{font:400 46px "Jua",sans-serif;color:var(--or);opacity:.5}
+.pc-rk{position:absolute;left:6px;top:6px;padding:3px 7px 2px;border-radius:6px;background:rgba(42,20,24,.78);color:#fff;font:400 12px/1.2 "Jua",sans-serif}
+body .grid .pc .heart{position:absolute;right:6px;bottom:6px;flex:none;width:auto;min-width:0;height:30px;margin:0;padding:0 10px;gap:4px;border-radius:99px;font:700 13px "Noto Sans KR",sans-serif;background:rgba(255,255,255,.94);color:var(--red);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+body .grid .pc .heart.on{background:var(--red);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+body .grid .pc .heart:disabled{opacity:.85}
+.pc-pr{margin:9px 2px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}
+.pc-pr b{font-size:18px;font-weight:900;color:var(--red);white-space:nowrap}
+.pc-pr b.free{color:var(--or)}
+.pc-pr b.txt{font-size:14px;white-space:normal;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc-pr s{font-size:12px;color:#a8968a}
+.pc-nm{margin:3px 2px 0;font:500 14px/1.35 "Noto Sans KR",sans-serif;color:var(--cink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;cursor:pointer}
+.pc-cm{margin:auto 0 0;padding:8px 2px 0;align-self:flex-start;border:0;background:none;font:400 12px "Noto Sans KR",sans-serif;color:#8a7466;cursor:pointer}
+.pc-cm:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+@media(max-width:640px){.pc-box{padding:6px 6px 8px}.pc-pr b{font-size:16px}.pc-nm{font-size:13px}body .grid .pc .heart{height:28px;padding:0 9px;font-size:12px}}
 #allTitle{scroll-margin-top:96px}
 .sorts{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 16px}
 .sorts button{font:400 15px/1 "Jua",sans-serif;padding:9px 14px 8px;border-radius:999px;border:2px solid rgba(255,244,234,.35);background:transparent;color:#fff4ea;cursor:pointer}
