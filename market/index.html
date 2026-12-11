@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코 플리마켓</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxshr1">
+<meta name="plco-ver" content="mxsort1">
 <script>
-(function(){const V='mxshr1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxsort1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -657,6 +657,7 @@ body{padding-top:env(safe-area-inset-top,0px)}
     <ol class="rlist" id="rlist"></ol>
   </section>
   <h2 id="allTitle" hidden>🎁 전체 상품 <span class="acnt" id="allCnt"></span></h2>
+  <div class="sorts" id="sorts" role="group" aria-label="정렬" hidden><button type="button" data-sort="pop">♥ 인기순</button><button type="button" data-sort="price">₩ 가격 낮은순</button><button type="button" data-sort="seller">🙋 판매자별</button></div>
   <div id="grid" class="grid"></div>
 </div></main>
 
@@ -739,6 +740,9 @@ function all(){return me?{...votes,[me]:{...(votes[me]||{}),likes:mine.likes,not
 function likers(id){const V=all();return Object.keys(V).filter(u=>V[u]?.likes?.[id]).sort((a,b)=>(Number(V[a].likes[id])||0)-(Number(V[b].likes[id])||0))}
 function comments(id){const V=all(),out=[];for(const u in V){const L=V[u]?.notes?.[id];if(Array.isArray(L))L.forEach(c=>{if(c&&c.t)out.push({u,t:String(c.t),at:Number(c.at)||0})})}return out.sort((a,b)=>a.at-b.at)}
 function counts(){const t={},ok=new Set(items.map(i=>i.id)),V=all();for(const u in V){const L=V[u]?.likes||{};for(const id in L)if(L[id]&&ok.has(id))t[id]=(t[id]||0)+1}return t}
+let sortBy=(()=>{try{const v=localStorage.getItem('plco-sort');return['pop','price','seller'].includes(v)?v:'pop'}catch(e){return'pop'}})();
+function priceKey(it){if(it.priceText)return[1,0];const n=won(it.price);return n===null?[2,0]:[0,n]}
+function sorted(list){if(sortBy==='price')return[...list].sort((a,b)=>{const x=priceKey(a),y=priceKey(b);return x[0]-y[0]||x[1]-y[1]||(a.createdAt||0)-(b.createdAt||0)});if(sortBy==='seller')return[...list].sort((a,b)=>String(a.seller||'').trim().localeCompare(String(b.seller||'').trim(),'ko')||(a.createdAt||0)-(b.createdAt||0));return list}
 function ranked(){const t=counts();return[...items].sort((a,b)=>(t[b.id]||0)-(t[a.id]||0)||(a.createdAt||0)-(b.createdAt||0))}
 function setStatus(m){$('#status').textContent=m||''}
 
@@ -750,6 +754,7 @@ function likeLine(id){const L=likers(id);if(!L.length)return'아직 찜한 사�
   const s=L.slice(-3).reverse().map(u=>`<b data-uid="${esc(u)}">${esc(u===me?'나':nm(u))}</b>`).join(', ');
   return`♥ ${s}${L.length>3?` 외 ${L.length-3}명`:''}`}
 
+document.addEventListener('click',e=>{const b=e.target.closest('#sorts [data-sort]');if(!b||b.dataset.sort===sortBy)return;sortBy=b.dataset.sort;try{localStorage.setItem('plco-sort',sortBy)}catch(x){}render();$('#allTitle').scrollIntoView({block:'start',behavior:'smooth'})});
 function render(){
   const ph=cfg.phase;
   [...$('#steps').children].forEach((li,i)=>li.classList.toggle('on',ph==='closed'?i===2:i<2));
@@ -759,16 +764,16 @@ function render(){
   const t=counts(),list=ranked(),top=Math.max(1,...list.map(i=>t[i.id]||0)),locked=!isOpen()||!me;
   // live ranking
   const rk=list.filter(i=>t[i.id]).slice(0,5);
-  $('#liveTag').textContent=isOpen()?'LIVE':'확정';$('#rankTitle').textContent=isOpen()?'실시간 인기 순위':'찜 마감 · 인기 TOP 5';$('#rankSub').textContent=isOpen()?'찜이 많은 순서예요. 여럿이 찜한 물건은 현장에서 경매·게임으로!':'찜한 사람이 여럿이면 현장에서 경매 또는 게임! 이기면 판매자가 정한 원가에 가져가요';$('#rank').hidden=!ready||!rk.length;$('#allTitle').hidden=!ready||!list.length;$('#allCnt').textContent=list.length+'개';
+  $('#liveTag').textContent=isOpen()?'LIVE':'확정';$('#rankTitle').textContent=isOpen()?'실시간 인기 순위':'찜 마감 · 인기 TOP 5';$('#rankSub').textContent=isOpen()?'찜이 많은 순서예요. 여럿이 찜한 물건은 현장에서 경매·게임으로!':'찜한 사람이 여럿이면 현장에서 경매 또는 게임! 이기면 판매자가 정한 원가에 가져가요';$('#rank').hidden=!ready||!rk.length;$('#allTitle').hidden=!ready||!list.length;$('#sorts').hidden=!ready||!list.length;$('#sorts').querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===sortBy));$('#allCnt').textContent=list.length+'개';
   const rb=fx.snap('#rlist [data-key]');
   $('#rlist').innerHTML=rk.map((it,i)=>`<li class="${i===0?'r1':''}" data-key="${esc(it.id)}" data-n="${t[it.id]}" data-open="${esc(it.id)}"><span class="no">${i+1}</span>${thumb(it)}<span class="rt"><strong>${esc(it.name)}</strong><span>판매 ${sellerTag(it,'span')}</span></span><span class="hc">♥ ${t[it.id]}</span><span class="bar"><i style="width:${Math.round(t[it.id]/top*100)}%"></i></span></li>`).join('');
   fx.after('#rlist [data-key]',rb,'.hc');
   // all blocks
   if(!ready){$('#grid').innerHTML='<div class="empty"><span class="tag">잠시만요</span><strong>상품을 불러오는 중이에요</strong>잠시만 기다려 주세요.</div>'}
   else if(!list.length){$('#grid').innerHTML='<div class="empty"><span class="tag">곧 열려요</span><strong>아직 올라온 상품이 없어요</strong>물건 사진이 모이면 이곳에 상품 블록으로 올라와요.</div>'}
-  else{const before=fx.snap('#grid [data-key]');$('#grid').innerHTML=list.map((it,i)=>{
+  else{const before=fx.snap('#grid [data-key]'),pos=new Map(list.map((it,k)=>[it.id,k])),view=sorted(list),per={};view.forEach(it=>{const s=String(it.seller||'').trim();per[s]=(per[s]||0)+1});let prev=null;$('#grid').innerHTML=view.map(it=>{const i=pos.get(it.id),sk=String(it.seller||'').trim(),head=sortBy==='seller'&&sk!==prev?`<h3 class="sgrp"><span>${esc(sk||'이름 없음')}</span><small>${per[sk]}개</small></h3>`:'';prev=sk;
     const n=t[it.id]||0,on=!!mine.likes?.[it.id],c=comments(it.id).length;
-    return `<article class="row${on?' mine':''}" data-key="${esc(it.id)}" data-n="${n}"><div class="th" data-open="${esc(it.id)}">${thumb(it,'')}${imgOk(it.url)?'<span class="zm" aria-hidden="true">⤢</span>':''}${n?`<span class="rk${i===0?' r1':''}">${ord(i+1)}</span>`:''}${i<3&&n?'<span class="hot">HOT</span>':''}</div><div class="inf">
+    return head+`<article class="row${on?' mine':''}" data-key="${esc(it.id)}" data-n="${n}"><div class="th" data-open="${esc(it.id)}">${thumb(it,'')}${imgOk(it.url)?'<span class="zm" aria-hidden="true">⤢</span>':''}${n?`<span class="rk${i===0?' r1':''}">${ord(i+1)}</span>`:''}${i<3&&n?'<span class="hot">HOT</span>':''}</div><div class="inf">
       <p class="seller">${sellerTag(it,'b')}</p>
       <p class="nm">${esc(it.name)}</p>
       ${it.note?`<p class="note">${esc(it.note)}</p>`:''}
@@ -1042,6 +1047,15 @@ body .pagenav a{flex:none;white-space:nowrap;padding:6px 11px}
 body .sell{box-shadow:0 0 0 4px rgba(255,216,74,.25),0 0 30px rgba(255,216,74,.22),0 8px 22px rgba(0,0,0,.3)}
 /* item list: a clear section title with a count */
 body #allTitle{margin:6px 0 14px;font-size:30px;color:#fff4ea}
+#allTitle{scroll-margin-top:96px}
+.sorts{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 16px}
+.sorts button{font:400 15px/1 "Jua",sans-serif;padding:9px 14px 8px;border-radius:999px;border:2px solid rgba(255,244,234,.35);background:transparent;color:#fff4ea;cursor:pointer}
+.sorts button[aria-pressed="true"]{background:#ffd84a;border-color:#ffd84a;color:#2a1418}
+.sorts button:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+.sgrp{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:10px 0 -4px;font:400 20px/1.2 "Jua",sans-serif;color:#fff4ea}
+.sgrp:first-child{margin-top:0}
+.sgrp small{font:400 13px/1 "Jua",sans-serif;color:#2a1418;background:#ffd84a;border-radius:999px;padding:4px 8px 3px}
+@media(max-width:640px){.sorts{gap:6px;flex-wrap:nowrap}.sorts button{flex:1;font-size:13px;padding:9px 6px 8px}.sgrp{font-size:18px}}
 #allTitle .acnt{font:400 15px/1 "Jua",sans-serif;color:#2a1418;background:#ffd84a;border-radius:999px;padding:6px 11px 5px}
 /* phones: two big photo cards per row instead of small thumbnails */
 @media(max-width:640px){
