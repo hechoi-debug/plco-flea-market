@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코 플리마켓</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxsrch1">
+<meta name="plco-ver" content="mxauth1">
 <script>
-(function(){const V='mxsrch1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxauth1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -142,11 +142,15 @@ async function initAdmin(){
 }
 
 /* ---------- start ---------- */
+let authP=null;
+function auth(){if(uid)return Promise.resolve(uid);
+  if(!authP)authP=(async()=>{let s=(await sb.auth.getSession()).data.session;
+    if(!s){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;s=r.data.session}
+    uid=s.user.id;if(myName())nameOf[uid]=myName();await initAdmin().catch(()=>{});return uid})().catch(e=>{authP=null;throw e});
+  return authP}
+const within=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
 const ready=(async()=>{
-  let s=(await sb.auth.getSession()).data.session;
-  if(!s){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;s=r.data.session}
-  uid=s.user.id;
-  await initAdmin().catch(()=>{});
+  await within(auth(),6000).catch(()=>{}); // items show even if sign-in is slow or refused
   sb.channel('market').on('postgres_changes',{event:'*',schema:'public'},soon).subscribe();
   setInterval(soon,30000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')soon()});
@@ -158,14 +162,14 @@ const db={
   collection:n=>coll(n),
   doc:p=>{const[c,id]=p.split('/');return{
     onSnapshot:(f,onErr)=>{subs.config.add(f);ready.then(()=>f(configSnap())).catch(e=>onErr&&onErr(err(e)));return()=>subs.config.delete(f)},
-    set:async v=>{await ready;return c==='goods'?setGoods(id,v):c==='votes'?setVotes(id,v):setConfig(v)}}}
+    set:async v=>{await ready;await auth();return c==='goods'?setGoods(id,v):c==='votes'?setVotes(id,v):setConfig(v)}}}
 };
 const user={
-  id:async()=>{try{await ready}catch(e){return null}return uid},
-  canEdit:async()=>{try{await ready}catch(e){return false}return !!adminCode},
+  id:async()=>{try{await ready;await auth()}catch(e){return null}return uid},
+  canEdit:async()=>{try{await ready;await auth()}catch(e){return false}return !!adminCode},
   profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:i===uid&&myName()?myName():nameOf[i]||'참여자'}]))
 };
-const assets={upload:async f=>{await ready;return upload(f)}};
+const assets={upload:async f=>{await ready;await auth();return upload(f)}};
 window.claude={use:async k=>k==='db'?db:k==='user'?user:k==='assets'?assets:null};
 window.__market={sb,askName,myName};
 })();
@@ -967,6 +971,9 @@ async function boot(){
   if(!db){ready=true;clearTimeout(timer);setStatus('서버에 연결하지 못했어요. 잠시 후 다시 열어 주세요.');render();return}
   me=user?await user.id():null;admin=user?!!(await user.canEdit()):false;
   assets=me?await C.use('assets'):null;
+  if(!me&&user){let wait=4000;const retry=async()=>{const id=await user.id();if(!id){wait=Math.min(wait*2,60000);return setTimeout(retry,wait)}
+    me=id;admin=!!(await user.canEdit());assets=await C.use('assets');if(admin)$('#admin').hidden=false;
+    if(!dirty){const m=votes[me]||{};mine={likes:{...(m.likes||{})},notes:{...(m.notes||{})}}}render()};setTimeout(retry,wait)}
   if(admin)$('#admin').hidden=false;
   const err=e=>setStatus('데이터를 불러오지 못했어요 ('+(e?.code||'오류')+').');
   db.collection('goods').onSnapshot(s=>{goods={};items=[];s.docs.forEach(d=>{const v=d.data()||{};goods[d.id]=v;
