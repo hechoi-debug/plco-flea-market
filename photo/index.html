@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코네컷</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxleo1">
+<meta name="plco-ver" content="mxauth1">
 <script>
-(function(){const V='mxleo1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxauth1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -449,7 +449,7 @@ async function showQr(box,url){
 }
 $('qr').onclick=async()=>{if(!lastBlob)return;const b=$('qrBox'),btn=$('qr');btn.disabled=true;
   try{if(!lastPath){b.hidden=false;b.textContent='사진 올리는 중…';
-      try{await ready}catch(e){throw new Error('login')}
+      try{await auth()}catch(e){throw new Error('login')}
       const path=uid+'/qr-'+Date.now()+'.jpg';
       const up=await sb.storage.from('photos').upload(path,lastBlob,{contentType:'image/jpeg',upsert:false});
       if(up.error)throw up.error;lastPath=path}
@@ -465,15 +465,18 @@ async function saveBlob(blob){
 
 /* ---------- supabase ---------- */
 const errMsg=e=>{const c=e&&(e.code||'');if(c==='42P01'||c==='PGRST205'||/booth_posts/.test(e&&e.message||''))return'포토월 준비 중';return'잠시 뒤 다시 시도'};
-const ready=(async()=>{
-  if(!sb)throw new Error('no sb');
-  let s=(await sb.auth.getSession()).data.session;
-  if(!s){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;s=r.data.session}
-  uid=s.user.id;
-  const code=LS.get(ADMIN_KEY);if(code){const r=await sb.rpc('admin_check',{p_code:code});if(!r.error&&r.data===true)adminCode=code}
-})();
+let authP=null;
+function auth(){if(uid)return Promise.resolve(uid);
+  if(!authP)authP=(async()=>{if(!sb)throw new Error('no sb');
+    let s=(await sb.auth.getSession()).data.session;
+    if(!s){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;s=r.data.session}
+    uid=s.user.id;
+    const code=LS.get(ADMIN_KEY);if(code){const r=await sb.rpc('admin_check',{p_code:code});if(!r.error&&r.data===true)adminCode=code}
+    return uid})().catch(e=>{authP=null;throw e});
+  return authP}
+auth().catch(()=>{}); // start early; the wall does not wait for it
 async function post(v,blob){
-  try{await ready}catch(e){const x=new Error('login');x.userMsg='연결이 안 돼요';throw x}
+  try{await auth()}catch(e){const x=new Error('login');x.userMsg='연결이 안 돼요';throw x}
   const path=uid+'/booth-'+Date.now()+'.jpg';
   const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
   if(up.error){const x=new Error('up');x.userMsg='사진 올리기 실패';throw x}
@@ -485,7 +488,7 @@ async function post(v,blob){
 const pub=p=>sb.storage.from('photos').getPublicUrl(p).data.publicUrl;
 let posts=[],wallSig=null;
 async function loadWall(){
-  try{await ready}catch(e){$('wempty').textContent='포토월을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.';return}
+  if(!sb){$('wempty').textContent='포토월을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.';return}
   const r=await sb.from('booth_posts').select('*').order('created_at',{ascending:false}).limit(300);
   if(r.error){$('wempty').hidden=false;$('wempty').textContent=errMsg(r.error)==='포토월 준비 중'?'포토월을 준비하고 있어요. 곧 열려요!':'포토월을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.';return}
   const next=r.data||[],sig=next.map(p=>p.id+p.image_path).join('|');if(sig===wallSig&&$('wgrid').childElementCount===next.length)return;wallSig=sig;
@@ -516,7 +519,7 @@ $('lbDel').onclick=async()=>{if(!cur||!confirm('이 네 컷을 포토월에서 �
   if(r.error){alert('내리지 못했어요. 잠시 뒤 다시 시도해 주세요.');return}
   $('lb').hidden=true;loadWall()};
 
-ready.then(()=>{sb.channel('booth').on('postgres_changes',{event:'*',schema:'public',table:'booth_posts'},()=>loadWall()).subscribe()}).catch(()=>{});
+if(sb)Promise.resolve().then(()=>{sb.channel('booth').on('postgres_changes',{event:'*',schema:'public',table:'booth_posts'},()=>loadWall()).subscribe()}).catch(()=>{});
 setInterval(()=>{if(!document.hidden)loadWall()},30000);
 loadWall();refresh();
 })();
