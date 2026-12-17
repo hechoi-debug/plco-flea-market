@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>플코 플리마켓</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="plco-ver" content="mxauth1">
+<meta name="plco-ver" content="mxmulti1">
 <script>
-(function(){const V='mxauth1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+(function(){const V='mxmulti1';fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/name="plco-ver" content="([^"]+)"/);if(!m||m[1]===V)return;
   const k='plco-ver-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})})();
@@ -57,7 +57,7 @@ async function refetch(){
   if(uid&&myName())nameOf[uid]=myName();
   emit();
 }
-function goodsSnap(){const by={};state.items.forEach(i=>{(by[i.owner]=by[i.owner]||[]).push({k:i.id,seller:i.seller,name:i.name,note:i.note||'',orig:i.orig,price:i.price,priceText:i.price_text||'',assetId:i.image_path,url:publicUrl(i.image_path),createdAt:ms(i.created_at)})});
+function goodsSnap(){const by={};state.items.forEach(i=>{(by[i.owner]=by[i.owner]||[]).push({k:i.id,seller:i.seller,name:i.name,note:i.note||'',orig:i.orig,price:i.price,priceText:i.price_text||'',assetId:i.image_path,url:publicUrl(i.image_path),extras:Array.isArray(i.extra_paths)?i.extra_paths:[],urls:[i.image_path,...(Array.isArray(i.extra_paths)?i.extra_paths:[])].map(publicUrl),createdAt:ms(i.created_at)})});
   return{docs:Object.entries(by).map(([id,v])=>({id,data:()=>({list:v})}))}}
 function votesSnap(){const own=new Map(state.items.map(i=>[i.id,i.owner])),by={};
   const g=u=>by[u]=by[u]||{likes:{},notes:{}};
@@ -69,6 +69,8 @@ function emit(){subs.goods.forEach(f=>f(goodsSnap()));subs.votes.forEach(f=>f(vo
 let rT=null;function soon(){clearTimeout(rT);rT=setTimeout(()=>refetch().catch(()=>{}),250)}
 
 /* ---------- writes ---------- */
+// does items.extra_paths exist yet? (added by multi-photo.sql)
+const multiP=sb.from('items').select('extra_paths').limit(1).then(r=>!r.error,()=>false);
 const itemId=k=>String(k).includes('_')?String(k).split('_').pop():String(k);
 async function setGoods(owner,val){
   const want=Array.isArray(val?.list)?val.list:[],have=state.items.filter(i=>i.owner===owner);
@@ -81,15 +83,18 @@ async function setGoods(owner,val){
   }
   const keep=new Set(want.filter(x=>isUuid(x.k)).map(x=>x.k));
   if(!myName()&&want.length)LS.set(NAME_KEY,String(want[want.length-1].seller||'').slice(0,20));
-  for(const i of have)if(!keep.has(i.id)){const r=await sb.from('items').delete().eq('id',i.id);if(r.error)throw err(r.error);sb.storage.from('photos').remove([i.image_path]).catch(()=>{})}
+  const multi=await multiP,paths=i=>[i.image_path,...(Array.isArray(i.extra_paths)?i.extra_paths:[])];
+  for(const i of have)if(!keep.has(i.id)){const r=await sb.from('items').delete().eq('id',i.id);if(r.error)throw err(r.error);sb.storage.from('photos').remove(paths(i)).catch(()=>{})}
   for(const x of want){
     const row={seller:x.seller,name:x.name,note:x.note||'',orig:x.orig??null,price:x.price??null,image_path:x.assetId};
     const old=have.find(i=>i.id===x.k);
     if(x.priceText||(old&&'price_text' in old))row.price_text=x.priceText||'';
+    if(multi)row.extra_paths=(Array.isArray(x.extras)?x.extras:[]).slice(0,4);
     if(!old){const r=await sb.from('items').insert(row);if(r.error)throw err(r.error)}
-    else if(['seller','name','note','orig','price','price_text','image_path'].some(f=>(old[f]??null)!==(row[f]??null))){
+    else if(['seller','name','note','orig','price','price_text','image_path'].some(f=>(old[f]??null)!==(row[f]??null))||(multi&&JSON.stringify(old.extra_paths||[])!==JSON.stringify(row.extra_paths))){
       const r=await sb.from('items').update(row).eq('id',old.id);if(r.error)throw err(r.error);
-      if(old.image_path!==row.image_path)sb.storage.from('photos').remove([old.image_path]).catch(()=>{})}
+      const now=new Set([row.image_path,...(row.extra_paths||[])]),gone=paths(old).filter(p=>p&&!now.has(p));
+      if(gone.length)sb.storage.from('photos').remove(gone).catch(()=>{})}
   }
   await refetch();
 }
@@ -171,7 +176,7 @@ const user={
 };
 const assets={upload:async f=>{await ready;await auth();return upload(f)}};
 window.claude={use:async k=>k==='db'?db:k==='user'?user:k==='assets'?assets:null};
-window.__market={sb,askName,myName};
+window.__market={sb,askName,myName,multiP};
 })();
 
 </script>
@@ -648,7 +653,7 @@ body{padding-top:env(safe-area-inset-top,0px)}
           <label>판매가<input type="text" id="fPrice" maxlength="20" autocomplete="off" placeholder="예) 5000 · 나눔 · 커피 한 잔"></label>
         </div>
         <div class="frow">
-          <label class="fphoto">사진 (필수)<input type="file" id="fFile" accept="image/*" required></label>
+          <label class="fphoto"><span id="fPhotoLbl">사진 (필수)</span><input type="file" id="fFile" accept="image/*" required></label>
           <div class="btns"><button class="btn" id="fBtn">상품 등록</button><button type="button" class="btn ghost" id="fCancel" hidden>수정 취소</button></div>
         </div>
         <p class="small" id="fMsg">사진 1장은 꼭 올려 주세요. 정가는 몰라도 돼요. 판매가는 최대 10만원이고, 숫자 대신 글(예: 커피 한 잔)도 돼요. 비워 두면 “가격 미정”으로 보여요.</p>
@@ -784,7 +789,7 @@ function render(){
   else if(!list.length){$('#grid').innerHTML='<div class="empty"><span class="tag">곧 열려요</span><strong>아직 올라온 상품이 없어요</strong>물건 사진이 모이면 이곳에 상품 블록으로 올라와요.</div>'}
   else{const before=fx.snap('#grid [data-key]'),pos=new Map(list.map((it,k)=>[it.id,k])),view=sorted(list).filter(hit),per={};view.forEach(it=>{const s=String(it.seller||'').trim();per[s]=(per[s]||0)+1});let prev=null;$('#grid').innerHTML=view.map(it=>{const i=pos.get(it.id),sk=String(it.seller||'').trim(),head=sortBy==='seller'&&sk!==prev?`<h3 class="sgrp"><span>${esc(sk||'이름 없음')}</span><small>${per[sk]}개</small></h3>`:'';prev=sk;
     const n=t[it.id]||0,on=!!mine.likes?.[it.id],c=comments(it.id).length;
-    return head+`<article class="pc${on?' mine':''}" data-key="${esc(it.id)}" data-n="${n}"><div class="pc-box"><div class="pc-ph" data-open="${esc(it.id)}">${thumb(it,'')}${i<3&&n?`<span class="pc-rk">${i+1}위</span>`:''}<button class="heart${on?' on':''}" data-act="like" data-id="${esc(it.id)}" aria-pressed="${on}" aria-label="${esc(it.name)} 찜${on?' 취소':''}" ${locked?'disabled':''}><span class="hi">${on?'♥':'♡'}</span><b>${n}</b></button></div>
+    return head+`<article class="pc${on?' mine':''}" data-key="${esc(it.id)}" data-n="${n}"><div class="pc-box"><div class="pc-ph" data-open="${esc(it.id)}">${thumb(it,'')}${(it.urls||[]).length>1?`<span class="pc-n" aria-label="사진 ${it.urls.length}장">▣ ${it.urls.length}</span>`:''}${i<3&&n?`<span class="pc-rk">${i+1}위</span>`:''}<button class="heart${on?' on':''}" data-act="like" data-id="${esc(it.id)}" aria-pressed="${on}" aria-label="${esc(it.name)} 찜${on?' 취소':''}" ${locked?'disabled':''}><span class="hi">${on?'♥':'♡'}</span><b>${n}</b></button></div>
       <p class="pc-pr">${saleTag(it)}</p>
       <p class="pc-nm" data-open="${esc(it.id)}">${esc(it.name)}</p>
       <div class="pc-ft"><span class="pc-sl">${sellerTag(it,'b')}</span><button class="pc-cm" data-open="${esc(it.id)}" aria-label="${esc(it.name)} 찜한 사람과 댓글 보기">💬 ${c}</button></div>
@@ -874,29 +879,37 @@ document.addEventListener('click',e=>{
 
 /* item sheet */
 let hello=false,lastFocus=null;
-function openSheet(id,justLiked){if(!items.some(i=>i.id===id))return;lastFocus=document.activeElement;openId=id;hello=justLiked;$('#sheet').hidden=false;document.body.style.overflow='hidden';renderSheet();fillNames();setTimeout(()=>($('#cText').disabled?$('#shHead .x'):$('#cText'))?.focus(),60)}
+function openSheet(id,justLiked){if(!items.some(i=>i.id===id))return;shIdx=0;$('#shBody').innerHTML='';lastFocus=document.activeElement;openId=id;hello=justLiked;$('#sheet').hidden=false;document.body.style.overflow='hidden';renderSheet();fillNames();setTimeout(()=>($('#cText').disabled?$('#shHead .x'):$('#cText'))?.focus(),60)}
+let shIdx=0;const $$=s=>[...document.querySelectorAll(s)];
+function galSync(){const g=$('#shBody .gal');if(!g)return;const n=g.children.length,j=Math.max(0,Math.min(n-1,Math.round(g.scrollLeft/Math.max(1,g.clientWidth))));shIdx=j;
+  const c=$('#shBody .gcnt');if(c)c.textContent=(j+1)+' / '+n;$$('#shBody .gdots i').forEach((d,k)=>d.classList.toggle('on',k===j));
+  const p=$('#shBody .gnav.prev'),x=$('#shBody .gnav.next');if(p)p.disabled=j===0;if(x)x.disabled=j===n-1}
+function galGo(d){const g=$('#shBody .gal');if(!g)return;g.scrollTo({left:(shIdx+d)*g.clientWidth,behavior:'smooth'})}
 function closeSheet(){openId=null;$('#sheet').hidden=true;document.body.style.overflow='';lastFocus?.focus?.()}
 function renderSheet(){
   const it=items.find(i=>i.id===openId);if(!it){closeSheet();return}
   const L=likers(it.id),C=comments(it.id),on=!!mine.likes?.[it.id],locked=!isOpen()||!me;
   $('#shHead').innerHTML=`${imgOk(it.url)?'':thumb(it)}<div class="t"><p class="seller">${sellerTag(it,'b')}</p><h3 id="shName">${esc(it.name)}</h3>${it.note?`<p class="note">${esc(it.note)}</p>`:''}<p class="price">${priceHtml(it)}</p></div><button type="button" class="x" aria-label="닫기">✕</button>`;
-  $('#shBody').innerHTML=(imgOk(it.url)?`<button type="button" class="bigp" data-zoom aria-label="${esc(it.name)} 사진 크게 보기"><img src="${esc(it.url)}" alt="${esc(it.name)}"><span class="zm" aria-hidden="true">⤢</span></button>`:'')+(hello&&on?'<p class="hello">♥ 찜했어요! 판매자에게 한마디 남겨 볼까요? (선택)</p>':'')+
+  const U=(it.urls||[it.url]).filter(imgOk),keepS=$('#shBody .gal')?.scrollLeft||0;if(shIdx>=U.length)shIdx=0;
+  $('#shBody').innerHTML=(U.length?`<div class="galw"><div class="gal" tabindex="-1">${U.map((u,j)=>`<button type="button" class="bigp" data-zoom="${j}" aria-label="${esc(it.name)} 사진 ${j+1} 크게 보기"><img src="${esc(u)}" alt="${esc(it.name)} 사진 ${j+1}" ${j?'loading="lazy"':''}><span class="zm" aria-hidden="true">⤢</span></button>`).join('')}</div>${U.length>1?`<button type="button" class="gnav prev" data-gal="-1" aria-label="이전 사진">‹</button><button type="button" class="gnav next" data-gal="1" aria-label="다음 사진">›</button><span class="gcnt">${shIdx+1} / ${U.length}</span><div class="gdots">${U.map((_,j)=>`<i class="${j===shIdx?'on':''}"></i>`).join('')}</div>`:''}</div>`:'')+(hello&&on?'<p class="hello">♥ 찜했어요! 판매자에게 한마디 남겨 볼까요? (선택)</p>':'')+
     `<div class="shbtns" style="padding:0"><button type="button" class="btn ${on?'red':'ghost'}" data-act="like" data-id="${esc(it.id)}" ${locked?'disabled':''}>${on?'♥ 찜했어요':'♡ 찜하기'}</button></div>`+
     `<div class="sec"><h4>찜한 사람 ${L.length}명</h4><div class="chips">${L.length?L.map(u=>`<span class="chip${u===me?' me':''}" data-uid="${esc(u)}">${esc(nm(u))}</span>`).join(''):'<span class="small" style="color:var(--csoft)">아직 없어요. 첫 번째로 찜해 보세요!</span>'}</div></div>`+
     `<div class="sec"><h4>댓글 ${C.length}개</h4>${C.length?`<ul class="cms">${C.map(c=>`<li><div class="who2"><span><b data-uid="${esc(c.u)}">${esc(nm(c.u))}</b> · ${ago(c.at)}</span>${c.u===me?`<button type="button" class="del" data-del-note="${c.at}">지우기</button>`:''}</div><p>${esc(c.t)}</p></li>`).join('')}</ul>`:'<p class="small" style="color:var(--csoft)">아직 댓글이 없어요.</p>'}</div>`;
+  {const g=$('#shBody .gal');if(g){g.scrollLeft=keepS||shIdx*g.clientWidth;g.addEventListener('scroll',galSync,{passive:true});galSync()}}
   $('#cText').disabled=!me;$('#cBtn').disabled=!me;$('#cText').placeholder=me?'한마디 남기기 (예: 사이즈 몇이에요?)':'연결되면 댓글을 남길 수 있어요';
 }
 $('#sheet').addEventListener('click',e=>{
   if(e.target===e.currentTarget||e.target.closest('.x')){closeSheet();return}
-  if(e.target.closest('[data-zoom]')){openLb();return}
+  const gv=e.target.closest('[data-gal]');if(gv){galGo(Number(gv.dataset.gal));return}
+  const z=e.target.closest('[data-zoom]');if(z){shIdx=Number(z.dataset.zoom)||0;openLb();return}
   const d=e.target.closest('[data-del-note]');if(d)delNote(openId,Number(d.dataset.delNote));
 });
 $('#cForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#cText').value;if(!v.trim()||!openId)return;hello=false;addNote(openId,v);$('#cText').value='';
   requestAnimationFrame(()=>{const b=$('#shBody');b.scrollTop=b.scrollHeight})});
-function openLb(){const it=items.find(i=>i.id===openId);if(!it||!imgOk(it.url))return;$('#lbImg').src=it.url;$('#lbImg').alt=it.name;$('#lbCap').textContent=it.name;$('#lb').hidden=false;$('#lb .x').focus()}
-function closeLb(){if($('#lb').hidden)return false;$('#lb').hidden=true;$('#shBody [data-zoom]')?.focus();return true}
+function openLb(){const it=items.find(i=>i.id===openId);if(!it||!imgOk(it.url))return;const U=(it.urls||[it.url]).filter(imgOk);$('#lbImg').src=U[shIdx]||it.url;$('#lbImg').alt=it.name;$('#lbCap').textContent=it.name;$('#lb').hidden=false;$('#lb .x').focus()}
+function closeLb(){if($('#lb').hidden)return false;$('#lb').hidden=true;$$('#shBody [data-zoom]')[shIdx]?.focus({preventScroll:true});return true}
 $('#lb').addEventListener('click',closeLb);
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(closeLb())return;if(openId)closeSheet()});
+document.addEventListener('keydown',e=>{if(openId&&$('#lb').hidden&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){galGo(e.key==='ArrowLeft'?-1:1);return}if(e.key!=='Escape')return;if(closeLb())return;if(openId)closeSheet()});
 
 /* seller form */
 function renderMine(){
@@ -906,17 +919,22 @@ function renderMine(){
   [...$('#addForm').elements].forEach(el=>{el.disabled=!open||busy});
   const CLOSED_MSG='지금은 찜하기가 마감돼서 상품을 올리거나 고칠 수 없어요.';
   if(!open)$('#fMsg').textContent=CLOSED_MSG;
-  else if($('#fMsg').textContent===CLOSED_MSG)$('#fMsg').textContent='사진 1장은 꼭 올려 주세요. 정가는 몰라도 돼요. 판매가는 최대 10만원이고, 숫자 대신 글(예: 커피 한 잔)도 돼요. 비워 두면 “가격 미정”으로 보여요.';
+  else if($('#fMsg').textContent===CLOSED_MSG)$('#fMsg').textContent=PHOTO_TIP();
   $('#myList').innerHTML=L.map(x=>`<div><span>${esc(x.name)} · ${esc(priceTxt(x.price,x.priceText))}</span>${open?`<span class="acts"><button type="button" class="btn ghost" data-edit="${esc(x.k)}">수정</button><button type="button" class="btn ghost" data-mydel="${esc(x.k)}">${delArm==='me~'+x.k?'정말 삭제':'삭제'}</button></span>`:''}</div>`).join('')||'<p class="small">아직 올린 상품이 없어요.</p>';
 }
 async function writeList(owner,list){await db.doc('goods/'+owner).set({list,updatedAt:Date.now()})}
 function resetForm(){editK=null;$('#addForm').reset();$('#fSeller').value=lastSeller();$('#fFile').required=true;$('#fTitle').textContent='상품 올리기';$('#fBtn').textContent='상품 등록';$('#fCancel').hidden=true}
 $('#sell').addEventListener('toggle',async()=>{if(!$('#sell').open||$('#fSeller').value)return;if(me&&user&&!names[me]){try{const ps=await user.profiles([me])||{};if(ps[me]?.name)names[me]=ps[me].name}catch(e){}}if(!$('#fSeller').value)$('#fSeller').value=lastSeller()});
+const MAXP=5;let multiOk=false;
+(window.__market?.multiP||Promise.resolve(false)).then(ok=>{multiOk=ok;if(!ok)return;$('#fFile').multiple=true;$('#fPhotoLbl').textContent='사진 (필수 · 최대 5장)';
+  const m=$('#fMsg');if(m.textContent.startsWith('사진 1장은 꼭'))m.textContent=PHOTO_TIP()});
+const PHOTO_TIP=()=>multiOk?'사진은 1~5장 올릴 수 있어요. 첫 번째로 고른 사진이 대표 사진이 돼요. 정가는 몰라도 돼요. 판매가는 최대 10만원이고, 숫자 대신 글(예: 커피 한 잔)도 돼요.':'사진 1장은 꼭 올려 주세요. 정가는 몰라도 돼요. 판매가는 최대 10만원이고, 숫자 대신 글(예: 커피 한 잔)도 돼요. 비워 두면 “가격 미정”으로 보여요.';
+$('#fFile').addEventListener('change',()=>{const n=$('#fFile').files.length;if(n>MAXP)$('#fMsg').textContent=`사진은 ${MAXP}장까지 올릴 수 있어요. 앞의 ${MAXP}장만 올라가요.`;else if(n>1)$('#fMsg').textContent=`사진 ${n}장을 골랐어요. 첫 번째 사진이 대표 사진이 돼요.`});
 $('#fCancel').addEventListener('click',()=>{resetForm();$('#fMsg').textContent='수정을 취소했어요.'});
 $('#myList').addEventListener('click',async e=>{
   const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-mydel]');
   if(ed){const x=myList().find(i=>i.k===ed.dataset.edit);if(!x)return;editK=x.k;$('#fSeller').value=x.seller||lastSeller();$('#fName').value=x.name||'';$('#fNote').value=x.note||'';$('#fOrig').value=won(x.orig)??'';$('#fPrice').value=x.priceText||(won(x.price)??'');$('#fFile').required=!x.url;
-    $('#fTitle').textContent='상품 고치기';$('#fBtn').textContent='수정 저장';$('#fCancel').hidden=false;$('#fMsg').textContent='사진을 새로 고르면 사진도 바뀌어요.';$('#fName').focus();return}
+    $('#fTitle').textContent='상품 고치기';$('#fBtn').textContent='수정 저장';$('#fCancel').hidden=false;$('#fMsg').textContent=multiOk?`지금 사진 ${(x.urls||[x.url]).length}장이에요. 사진을 새로 고르면 사진 전체가 새로 고른 것으로 바뀌어요.`:'사진을 새로 고르면 사진도 바뀌어요.';$('#fName').focus();return}
   if(dl){const k=dl.dataset.mydel;if(delArm!=='me~'+k){delArm='me~'+k;renderMine();return}delArm=null;
     try{await writeList(me,myList().filter(i=>i.k!==k));if(editK===k)resetForm()}catch(err){setStatus('삭제하지 못했어요.')}}
 });
@@ -933,12 +951,14 @@ $('#addForm').addEventListener('submit',async e=>{e.preventDefault();if(!canSell
   const price=pv===''?null:pn,priceText=pv!==''&&pn===null?pv.slice(0,20):'',orig=numIn(ov,10000000);
   {const f=$('#fFile').files[0],old=editK?myList().find(i=>i.k===editK):null;
    if(!f&&!old?.url){$('#fMsg').textContent='상품 사진을 1장 골라 주세요. 사진이 있어야 등록돼요.';return}
-   if(f&&!/^image\//.test(f.type)){$('#fMsg').textContent='사진 파일(이미지)만 올릴 수 있어요.';return}}
+   if([...$('#fFile').files].some(x=>!/^image\//.test(x.type))){$('#fMsg').textContent='사진 파일(이미지)만 올릴 수 있어요.';return}}
   busy=true;renderMine();$('#fMsg').textContent='올리는 중이에요…';
   try{const f=$('#fFile').files[0],L=myList(),old=editK?L.find(i=>i.k===editK):null;
-    let assetId=old?.assetId||'',url=old?.url||'';
-    if(f){if(!assets)throw{code:'사진 올리기 권한 없음'};const r=await assets.upload(f);assetId=r.id;url=r.url}
-    const rec={k:old?.k||Date.now().toString(36)+Math.random().toString(36).slice(2,6),seller,name,note:$('#fNote').value.trim(),orig,price,priceText,assetId,url,createdAt:old?.createdAt||Date.now()};
+    let assetId=old?.assetId||'',url=old?.url||'',extras=old?.extras||[];
+    if(f){if(!assets)throw{code:'사진 올리기 권한 없음'};const fs=[...$('#fFile').files].slice(0,multiOk?MAXP:1),ups=[];
+      for(let j=0;j<fs.length;j++){if(fs.length>1)$('#fMsg').textContent=`사진 올리는 중이에요… (${j+1}/${fs.length})`;ups.push(await assets.upload(fs[j]))}
+      assetId=ups[0].id;url=ups[0].url;extras=ups.slice(1).map(u=>u.id)}
+    const rec={k:old?.k||Date.now().toString(36)+Math.random().toString(36).slice(2,6),seller,name,note:$('#fNote').value.trim(),orig,price,priceText,assetId,url,extras,createdAt:old?.createdAt||Date.now()};
     await writeList(me,old?L.map(i=>i.k===old.k?rec:i):[...L,rec]);
     $('#fMsg').textContent=`“${name}” ${old?'수정했어요':'올렸어요'}.`;resetForm()}
   catch(err){$('#fMsg').textContent=err?.code==='not_granted'?'올릴 수 없어요. 찜하기가 마감됐는지 확인해 주세요.':'올리지 못했어요'+(err?.code?` (${err.code})`:'')+'.'}
@@ -1099,6 +1119,19 @@ body .grid{row-gap:18px}
 .sgrp{padding-top:6px;border-top:1px solid rgba(255,244,234,.12)}
 .sgrp:first-child{border-top:0;padding-top:0}
 @media(max-width:640px){body .grid{row-gap:12px}body .rlist .rt strong{font-size:14px}}
+/* several photos: swipe in the sheet, count on the card */
+.galw{position:relative}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px;overscroll-behavior-x:contain}
+.gal::-webkit-scrollbar{display:none}
+.gal>.bigp{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;border-radius:0}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#2a1418;font:700 22px/1 sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
+.gnav.prev{left:8px}.gnav.next{right:8px}.gnav:disabled{opacity:0;pointer-events:none}
+@media(hover:none){.gnav{display:none}}
+.gcnt{position:absolute;top:8px;right:8px;padding:3px 9px;border-radius:999px;background:rgba(42,20,24,.65);color:#fff;font:600 12px "Noto Sans KR",sans-serif;pointer-events:none}
+.gdots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.gdots i{width:6px;height:6px;border-radius:50%;background:#d9c6bd;transition:all .2s}
+.gdots i.on{width:16px;border-radius:3px;background:#e0303f}
+.pc-n{position:absolute;right:6px;top:6px;z-index:1;padding:2px 7px;border-radius:999px;background:rgba(42,20,24,.65);color:#fff;font:600 11px "Noto Sans KR",sans-serif;pointer-events:none}
 #allTitle{scroll-margin-top:96px}
 .srch{position:relative;display:flex;align-items:center;margin:-4px 0 12px;max-width:520px}
 .srch .si{position:absolute;left:14px;font-size:15px;pointer-events:none;opacity:.75}
